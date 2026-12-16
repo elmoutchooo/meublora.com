@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administration — Meublora</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#18281F">
+<link rel="icon" href="/assets/icone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pannellum/2.5.6/pannellum.css">
+<link rel="stylesheet" href="/assets/commun.css">
+<style>
+body { background: #F5F2EB; font-size: 14.5px; }
+/* ---------- connexion ---------- */
+#porte { min-height: 100svh; display: grid; place-items: center; background: var(--vert); padding: 20px; position: relative; overflow: hidden; }
+#porte::before { content: ""; position: absolute; width: 900px; height: 900px; background: url(/assets/monogramme-or.png) center / contain no-repeat; opacity: .05; animation: respire 12s ease-in-out infinite; }
+@keyframes respire { 50% { transform: scale(1.08) rotate(3deg); } }
+#porte form { position: relative; width: min(400px, 100%); background: var(--papier); border-radius: 22px; padding: 36px; display: grid; gap: 16px; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .5); animation: entre .8s var(--courbe); }
+@keyframes entre { from { opacity: 0; transform: translateY(30px) scale(.97); } }
+#porte img { height: 44px; justify-self: center; margin-bottom: 6px; }
+#porte h1 { font-family: var(--serif); font-weight: 500; font-size: 30px; margin: 0; text-align: center; color: var(--vert); }
+#porte .err { color: var(--danger); min-height: 18px; margin: 0; font-size: 13.5px; }
+/* ---------- coque ---------- */
+#app { display: none; grid-template-columns: 250px 1fr; min-height: 100svh; }
+aside.cote { background: var(--vert-nuit); color: var(--creme); padding: 22px 14px; position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; gap: 4px; }
+aside.cote .logo { padding: 6px 10px 26px; } aside.cote .logo img { width: 170px; }
+aside.cote a { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 11px; text-decoration: none; color: rgba(243, 239, 230, .68); font-weight: 600; font-size: 14px; transition: .25s; position: relative; }
+aside.cote a svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.6; flex: none; }
+aside.cote a:hover { background: rgba(243, 239, 230, .06); color: var(--creme); }
+aside.cote a.on { background: rgba(201, 164, 92, .14); color: var(--or); }
+aside.cote a.on::before { content: ""; position: absolute; left: -14px; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: var(--or); }
+aside.cote .pastille { margin-left: auto; background: var(--or); color: var(--vert-nuit); font-size: 11px; font-weight: 700; min-width: 20px; height: 20px; border-radius: 10px; display: grid; place-items: center; padding: 0 6px; }
+aside.cote .pastille[hidden] { display: none; }
+aside.cote .bas { margin-top: auto; padding: 14px 12px 0; border-top: 1px solid rgba(243, 239, 230, .08); font-size: 13px; color: rgba(243, 239, 230, .55); display: grid; gap: 8px; }
+aside.cote .bas button, aside.cote .bas a.ext { background: none; border: 0; color: rgba(243, 239, 230, .8); text-align: left; padding: 0; font-weight: 600; text-decoration: none; display: block; }
+.contenu { padding: clamp(18px, 3vw, 40px); min-width: 0; }
+.entete { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 26px; }
+.entete h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(32px, 3.4vw, 46px); margin: 2px 0 0; color: var(--vert); line-height: 1.05; }
+.entete .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn.petit { padding: 10px 16px; font-size: 10.5px; }
+.vue { animation: monte .5s var(--courbe); }
+@keyframes monte { from { opacity: 0; transform: translateY(14px); } }
+.carte { background: var(--blanc); border-radius: 18px; border: 1px solid rgba(30, 42, 36, .07); padding: 22px; box-shadow: 0 1px 2px rgba(30, 42, 36, .03); }
+.carte h3 { margin: 0 0 16px; font-size: 15px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.carte h3 small { font-weight: 500; color: var(--gris); font-size: 12.5px; }
+.grille { display: grid; gap: 16px; }
+.kpis { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.kpi { position: relative; overflow: hidden; }
+.kpi small { color: var(--gris); font-weight: 600; font-size: 12.5px; }
+.kpi b { display: block; font-family: var(--serif); font-size: 36px; font-weight: 600; color: var(--vert); line-height: 1.1; margin: 6px 0 2px; }
+.kpi span { font-size: 12.5px; color: var(--gris); }
+.kpi.fonce { background: var(--vert); color: var(--creme); border: 0; } .kpi.fonce b { color: var(--or); } .kpi.fonce small, .kpi.fonce span { color: rgba(243, 239, 230, .65); }
+.kpi.fonce::after { content: ""; position: absolute; right: -30px; bottom: -40px; width: 140px; height: 120px; background: url(/assets/monogramme-or.png) center / contain no-repeat; opacity: .12; }
+.deux-col { grid-template-columns: 1.5fr 1fr; } @media (max-width: 1100px) { .deux-col { grid-template-columns: 1fr; } }
+/* graphique */
+.graph { position: relative; }
+.graph svg { width: 100%; height: 220px; overflow: visible; }
+.graph .axe { stroke: rgba(30, 42, 36, .08); }
+.graph text { font-size: 11px; fill: var(--gris); }
+.graph .barre { fill: var(--vert); transition: fill .2s; } .graph .zone:hover .barre { fill: var(--or-fonce); }
+.graph .zone rect.cible { fill: transparent; }
+.infobulle { position: absolute; pointer-events: none; background: var(--vert-nuit); color: var(--creme); padding: 8px 12px; border-radius: 10px; font-size: 12.5px; transform: translate(-50%, -110%); white-space: nowrap; opacity: 0; transition: opacity .15s; }
+.entonnoir { display: grid; gap: 12px; }
+.entonnoir .l { display: grid; grid-template-columns: 110px 1fr 60px; gap: 12px; align-items: center; font-size: 13px; }
+.entonnoir .l i { display: block; height: 10px; border-radius: 0 4px 4px 0; background: var(--vert); transition: width 1.2s var(--courbe); width: 0; }
+.entonnoir .l b { text-align: right; }
+/* listes */
+.ligne { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--ligne); cursor: pointer; }
+.ligne:last-child { border: 0; }
+.ligne .av { width: 38px; height: 38px; border-radius: 50%; background: var(--creme); color: var(--vert); display: grid; place-items: center; font-weight: 700; flex: none; font-size: 13px; }
+.ligne .txt { flex: 1; min-width: 0; } .ligne .txt b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ligne .txt small { color: var(--gris); }
+.ligne .mt { font-weight: 700; white-space: nowrap; }
+.statut { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 20px; white-space: nowrap; }
+.statut::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.s-nouveau { background: #F6EBD3; color: #8A6420; } .s-contacte { background: #E5EEF0; color: #2F5F6B; } .s-rdv { background: #EDE6F3; color: #5E4380; }
+.s-signe { background: #E1EFE6; color: #2F6B49; } .s-perdu { background: #F1E4E1; color: #8E3B30; }
+.prog { height: 6px; background: var(--creme); border-radius: 6px; overflow: hidden; } .prog i { display: block; height: 100%; background: linear-gradient(90deg, var(--vert), var(--or)); border-radius: 6px; }
+/* tableau devis */
+.filtres { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.filtres button { border: 1px solid var(--ligne); background: var(--blanc); padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+.filtres button.on { background: var(--vert); color: var(--creme); border-color: var(--vert); }
+.filtres input { margin-left: auto; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--ligne); min-width: 220px; outline: none; }
+table.tab { width: 100%; border-collapse: collapse; }
+table.tab th { text-align: left; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--gris); padding: 10px 12px; border-bottom: 1px solid var(--ligne); font-weight: 700; }
+table.tab td { padding: 14px 12px; border-bottom: 1px solid var(--ligne); vertical-align: middle; }
+table.tab tbody tr { cursor: pointer; transition: background .2s; } table.tab tbody tr:hover { background: #FBF9F4; }
+.tab-wrap { overflow-x: auto; }
+/* tiroir */
+#tiroir { position: fixed; inset: 0; z-index: 60; display: none; }
+#tiroir.on { display: block; }
+#tiroir .voile { position: absolute; inset: 0; background: rgba(18, 28, 23, .4); animation: fondu .3s; }
+@keyframes fondu { from { opacity: 0; } }
+#tiroir .panneau { position: absolute; right: 0; top: 0; bottom: 0; width: min(560px, 100%); background: var(--papier); overflow: auto; padding: 28px; animation: glisse .45s var(--courbe); box-shadow: -30px 0 60px -30px rgba(0, 0, 0, .3); }
+@keyframes glisse { from { transform: translateX(100%); } }
+#tiroir .fermer { position: absolute; right: 18px; top: 18px; background: var(--blanc); border: 1px solid var(--ligne); width: 38px; height: 38px; border-radius: 50%; }
+.statuts-choix { display: flex; gap: 6px; flex-wrap: wrap; }
+.statuts-choix button { border: 1px solid var(--ligne); background: var(--blanc); border-radius: 20px; padding: 7px 12px; font-size: 12.5px; font-weight: 700; }
+.statuts-choix button.on { outline: 2px solid currentColor; }
+.lignes-calc { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0; }
+.lignes-calc td { padding: 8px 4px; border-bottom: 1px dashed var(--ligne); } .lignes-calc td:last-child { text-align: right; font-weight: 600; white-space: nowrap; }
+/* projets */
+.projets { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.pcarte { padding: 0; overflow: hidden; cursor: pointer; transition: transform .4s var(--courbe), box-shadow .4s; }
+.pcarte:hover { transform: translateY(-4px); box-shadow: var(--ombre); }
+.pcarte .img { height: 150px; background: var(--vert) center / cover; position: relative; }
+.pcarte .img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 40%, rgba(24, 40, 31, .6)); }
+.pcarte .img .ph { position: absolute; left: 14px; bottom: 12px; z-index: 1; color: var(--creme); font-size: 12px; font-weight: 700; background: rgba(24, 40, 31, .6); padding: 4px 10px; border-radius: 20px; }
+.pcarte .img .nl { position: absolute; right: 12px; top: 12px; z-index: 1; background: var(--or); color: var(--vert-nuit); font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
+.pcarte .corps { padding: 16px 18px 18px; display: grid; gap: 8px; }
+.pcarte .corps b { font-size: 15.5px; } .pcarte .corps small { color: var(--gris); }
+.onglets { display: flex; gap: 4px; border-bottom: 1px solid var(--ligne); margin-bottom: 22px; overflow-x: auto; }
+.onglets button { background: none; border: 0; padding: 12px 16px; font-weight: 700; color: var(--gris); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.onglets button.on { color: var(--vert); border-color: var(--or); }
+.form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.form .large { grid-column: 1 / -1; }
+.codebox { background: var(--vert); color: var(--creme); border-radius: 16px; padding: 20px; display: grid; gap: 10px; }
+.codebox code { font-family: var(--capitales); font-size: 24px; letter-spacing: .14em; color: var(--or); }
+.phases-choix { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.phases-choix button { border: 1px solid var(--ligne); background: var(--blanc); border-radius: 10px; padding: 10px 6px; font-size: 11.5px; font-weight: 700; line-height: 1.2; color: var(--gris); }
+.phases-choix button.fait { background: var(--creme); color: var(--vert); }
+.phases-choix button.on { background: var(--vert); color: var(--creme); border-color: var(--vert); }
+@media (max-width: 800px) { .phases-choix { grid-template-columns: repeat(2, 1fr); } }
+.jentree { border-left: 2px solid var(--or); padding: 4px 0 4px 18px; margin-bottom: 22px; }
+.jentree .t { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.jentree b { font-size: 15.5px; } .jentree small { color: var(--gris); }
+.miniatures { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.miniatures .m { position: relative; width: 96px; height: 72px; border-radius: 8px; background: center / cover; }
+.miniatures .m button { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: var(--danger); color: #fff; font-size: 11px; display: none; }
+.miniatures .m:hover button { display: block; }
+.ajout { width: 96px; height: 72px; border-radius: 8px; border: 1.5px dashed var(--gris-clair); display: grid; place-items: center; color: var(--gris); cursor: pointer; font-size: 22px; background: none; }
+.ajout:hover { border-color: var(--or); color: var(--or-fonce); }
+.depot { border: 2px dashed rgba(30, 42, 36, .18); border-radius: 16px; padding: 30px; text-align: center; color: var(--gris); cursor: pointer; transition: .3s; display: block; }
+.depot:hover, .depot.sur { border-color: var(--or); background: rgba(201, 164, 92, .06); color: var(--vert); }
+.depot input { display: none; }
+.panos { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.pano-c { padding: 0; overflow: hidden; }
+.pano-c .apercu { height: 120px; background: center / auto 100%; animation: defile 40s linear infinite; cursor: pointer; }
+@keyframes defile { to { background-position: -1000px 50%; } }
+.pano-c .corps { padding: 12px 14px; display: grid; gap: 8px; }
+.pano-c input { border: 1px solid transparent; padding: 4px 6px; border-radius: 6px; font-weight: 700; width: 100%; background: none; }
+.pano-c input:hover, .pano-c input:focus { border-color: var(--ligne); background: var(--blanc); outline: none; }
+.lien-sup { background: none; border: 0; color: var(--danger); font-size: 12.5px; font-weight: 700; padding: 0; }
+#apercu360 { position: fixed; inset: 0; z-index: 70; background: rgba(18, 28, 23, .92); display: none; padding: 30px; }
+#apercu360.on { display: block; } #apercu360 #pv { width: 100%; height: 100%; border-radius: 14px; overflow: hidden; }
+#apercu360 button { position: absolute; top: 40px; right: 40px; z-index: 2; }
+.fil { display: grid; gap: 10px; max-height: 460px; overflow: auto; padding: 4px; margin-bottom: 14px; }
+.msg { max-width: 75%; padding: 11px 15px; border-radius: 16px; white-space: pre-wrap; }
+.msg small { display: block; font-size: 11px; opacity: .6; margin-top: 4px; }
+.msg.client { background: var(--creme); border-bottom-left-radius: 4px; } .msg.equipe { background: var(--vert); color: var(--creme); margin-left: auto; border-bottom-right-radius: 4px; }
+/* réalisations */
+.reals { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.real { padding: 0; overflow: hidden; }
+.real .img { aspect-ratio: 4/3; background: var(--creme) center / cover; position: relative; }
+.real .img label { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(24, 40, 31, .5); color: var(--creme); font-weight: 700; opacity: 0; transition: .3s; cursor: pointer; }
+.real .img:hover label { opacity: 1; } .real .img input { display: none; }
+.real .corps { padding: 14px; display: grid; gap: 6px; }
+.real .corps .act { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+.cache-p { opacity: .55; }
+/* tarifs */
+.tarifs table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tarifs th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--gris); padding: 6px; font-weight: 700; }
+.tarifs td { padding: 4px; }
+.tarifs input, .tarifs select { width: 100%; padding: 8px 9px; border: 1px solid var(--ligne); border-radius: 8px; background: var(--blanc); min-width: 60px; }
+.tarifs input:focus { outline: none; border-color: var(--or); }
+.tarifs .suppr { background: none; border: 0; color: var(--danger); font-size: 16px; }
+.interrupteur { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: 600; }
+.interrupteur input { display: none; }
+.interrupteur i { width: 36px; height: 20px; border-radius: 20px; background: var(--gris-clair); position: relative; transition: .3s; }
+.interrupteur i::after { content: ""; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: .3s var(--courbe); }
+.interrupteur input:checked + i { background: var(--ok); } .interrupteur input:checked + i::after { left: 18px; }
+#modale { position: fixed; inset: 0; z-index: 80; background: rgba(18, 28, 23, .45); display: none; place-items: center; padding: 20px; }
+#modale.on { display: grid; }
+#modale .boite { background: var(--papier); border-radius: 20px; padding: 28px; width: min(560px, 100%); max-height: 90vh; overflow: auto; animation: entre .45s var(--courbe); }
+#modale h2 { font-family: var(--serif); font-weight: 500; font-size: 30px; margin: 0 0 18px; color: var(--vert); }
+.vide { color: var(--gris); padding: 30px; text-align: center; }
+.mobile-nav { display: none; }
+@media (max-width: 900px) {
+  #app { grid-template-columns: 1fr; }
+  aside.cote { position: fixed; left: 0; top: 0; z-index: 90; width: 260px; transform: translateX(-100%); transition: transform .4s var(--courbe); }
+  body.menu aside.cote { transform: none; }
+  .mobile-nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--vert-nuit); position: sticky; top: 0; z-index: 50; }
+  .mobile-nav img { height: 28px; } .mobile-nav button { background: none; border: 1px solid rgba(243, 239, 230, .3); color: var(--creme); border-radius: 10px; padding: 6px 12px; }
+}
+
+/* créer un devis */
+.nd-grille { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
+.nd-gauche { display: grid; gap: 16px; }
+.nd-recap { position: sticky; top: 20px; }
+.nd-ttc { font-family: var(--serif); font-size: 40px; color: var(--vert); line-height: 1.1; margin: 4px 0 4px; }
+.nd-recap .lignes-calc { margin-top: 14px; }
+.nd-piece input, .nd-piece select, .nd-libre input { width: 100%; padding: 9px 10px; border: 1px solid var(--ligne); border-radius: 8px; background: var(--blanc); min-width: 0; }
+.nd-piece input:focus, .nd-piece select:focus, .nd-libre input:focus { outline: none; border-color: var(--or); }
+@media (max-width: 1100px) { .nd-grille { grid-template-columns: 1fr; } .nd-recap { position: static; } }
+.nd-piece { display: grid; grid-template-columns: 1fr 150px minmax(0, 1.4fr) 32px; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--ligne); }
+.nd-piece b { font-size: 14.5px; }
+.nd-qte { display: flex; align-items: center; gap: 6px; } .nd-qte input { width: 90px; } .nd-qte span { color: var(--gris); font-size: 13px; }
+.nd-ajout { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.nd-ajout .btn { font-size: 12.5px; padding: 8px 12px; }
+.nd-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px 16px; }
+.nd-case { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+.nd-case input { width: auto; accent-color: var(--vert); }
+.nd-case small { color: var(--gris); margin-left: auto; }
+.nd-libre { display: grid; grid-template-columns: minmax(0, 1fr) 80px 80px 120px 32px; gap: 8px; margin-bottom: 8px; align-items: center; }
+.nd-tete span { font-size: 11.5px; color: var(--gris); font-weight: 600; }
+.nd-vide { color: var(--gris); font-size: 13.5px; margin: 4px 0; }
+.nd .suppr { background: none; border: 0; color: var(--gris); font-size: 15px; cursor: pointer; }
+.nd .suppr:hover { color: #B5483B; }
+.seg { display: inline-flex; border: 1px solid var(--ligne); border-radius: 8px; overflow: hidden; }
+.seg button { background: #fff; border: 0; padding: 10px 16px; font-size: 13.5px; cursor: pointer; }
+.seg button.on { background: var(--vert); color: var(--creme); }
+#modale .boite.large-doc { max-width: 860px; width: 96vw; }
+.nd-apercu { overflow: auto; max-height: 76vh; border: 1px solid var(--ligne); border-radius: 6px; }
+@media (max-width: 700px) { .nd-piece { grid-template-columns: 1fr 32px; } .nd-libre { grid-template-columns: 1fr 1fr; } .nd-tete { display: none; } }
+</style>
+</head>
+<body>
+
+<div id="porte"><form id="f-porte">
+  <img src="/assets/logo-sombre.png" alt="Meublora">
+  <h1 id="porte-titre">Administration</h1>
+  <p id="porte-aide" style="margin:0;color:var(--gris);text-align:center;font-size:13.5px"></p>
+  <div class="champ"><label for="p-nom">Nom</label><input id="p-nom" autocomplete="username" required></div>
+  <div class="champ"><label for="p-mdp">Mot de passe</label><input id="p-mdp" type="password" autocomplete="current-password" required></div>
+  <p class="err" id="p-err"></p>
+  <button class="btn btn-vert" id="p-btn">Se connecter</button>
+</form></div>
+
+<div id="app">
+  <aside class="cote">
+    <div class="logo"><img src="/assets/logo-clair.png" alt="Meublora"></div>
+    <a href="#tableau" data-v="tableau"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Tableau de bord</a>
+    <a href="#devis" data-v="devis"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>Devis reçus<span class="pastille" id="n-devis" hidden></span></a>
+    <a href="#nouveau-devis" data-v="nouveau-devis"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M12.5 10.5v7M9 14h7"/></svg>Créer un devis</a>
+    <a href="#projets" data-v="projets"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Projets clients<span class="pastille" id="n-msg" hidden></span></a>
+    <a href="#realisations" data-v="realisations"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>Réalisations</a>
+    <a href="#tarifs" data-v="tarifs"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="18" cy="17" r="2"/></svg>Tarifs du devis</a>
+    <a href="#reglages" data-v="reglages"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg>Coordonnées</a>
+    <a href="#equipe" data-v="equipe"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .6 3.2 2.4 3.5 5.2"/></svg>Équipe</a>
+    <div class="bas"><span id="moi"></span><a class="ext" href="/" target="_blank">Voir le site ↗</a><a class="ext" href="/espace" target="_blank">Espace client ↗</a><button id="deco">Se déconnecter</button></div>
+  </aside>
+  <div>
+    <div class="mobile-nav"><img src="/assets/logo-clair.png" alt="Meublora"><button onclick="document.body.classList.toggle('menu')">Menu</button></div>
+    <div class="contenu" id="contenu"></div>
+  </div>
+</div>
+
+<div id="tiroir"><div class="voile"></div><div class="panneau"><button class="fermer" aria-label="Fermer">✕</button><div id="tiroir-c"></div></div></div>
+<div id="modale"><div class="boite" id="modale-c"></div></div>
+<div id="apercu360"><button class="btn btn-or petit" onclick="fermer360()">Fermer</button><div id="pv"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pannellum/2.5.6/pannellum.js"></script>
+<script src="/assets/commun.js"></script>
+<script>
+const { api, esc, argent, nb, date, dateCourte, depuis, toast, reduire, compter } = M;
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const C = $("#contenu");
+const STATUTS = { nouveau: "Nouveau", contacte: "Contacté", rdv: "RDV / mesures", signe: "Signé", perdu: "Perdu" };
+const statut = (s) => `<span class="statut s-${s}">${STATUTS[s] || s}</span>`;
+const initiales = (n) => (n || "?").split(/\s+/).map((x) => x[0]).slice(0, 2).join("").toUpperCase();
+const auj = () => new Date().toISOString().slice(0, 10);
+let DEV = "DH", PHASES = [];
+
+/* ---------------- connexion ---------------- */
+let premier = false;
+async function demarrer() {
+  const e = await api("GET", "/api/admin/etat");
+  if (e.admin) { $("#porte").style.display = "none"; $("#app").style.display = "grid"; $("#moi").textContent = "Connecté : " + e.admin.nom; route(); return; }
+  premier = !e.configure;
+  $("#porte-titre").textContent = premier ? "Premier compte" : "Administration";
+  $("#porte-aide").textContent = premier ? "Créez le compte administrateur principal (8 caractères au moins)." : "";
+  $("#p-btn").textContent = premier ? "Créer le compte" : "Se connecter";
+  $("#p-mdp").autocomplete = premier ? "new-password" : "current-password";
+}
+$("#f-porte").onsubmit = async (ev) => {
+  ev.preventDefault(); $("#p-err").textContent = "";
+  try { await api("POST", premier ? "/api/admin/premier" : "/api/admin/connexion", { nom: $("#p-nom").value, mdp: $("#p-mdp").value }); demarrer(); }
+  catch (e) { $("#p-err").textContent = e.message; }
+};
+$("#deco").onclick = async () => { await api("POST", "/api/admin/deconnexion"); location.hash = ""; location.reload(); };
+const garde = (e) => { if (e.code === 401) location.reload(); else toast(e.message, true); };
+
+/* ---------------- routage ---------------- */
+addEventListener("hashchange", route);
+function route() {
+  document.body.classList.remove("menu"); $("#tiroir").classList.remove("on"); $("#modale").classList.remove("on");
+  const [v, id] = (location.hash.slice(1) || "tableau").split("/");
+  $$("aside.cote a[data-v]").forEach((a) => a.classList.toggle("on", a.dataset.v === v));
+  C.innerHTML = ""; scrollTo(0, 0);
+  const vues = { tableau, devis: vueDevis, "nouveau-devis": () => nouveauDevis(id ? +id : null), projets: id ? () => projet(+id) : projets, realisations, tarifs, reglages, equipe };
+  (vues[v] || tableau)().catch(garde);
+}
+function entete(sur, titre, actions = "") { return `<div class="entete"><div><div class="surtitre">${sur}</div><h1>${titre}</h1></div><div class="actions">${actions}</div></div>`; }
+function pastilles(t) {
+  const d = $("#n-devis"), m = $("#n-msg");
+  d.hidden = !t.devis_nouveaux; d.textContent = t.devis_nouveaux; m.hidden = !t.messages_non_lus; m.textContent = t.messages_non_lus;
+}
+
+/* ---------------- tableau de bord ---------------- */
+async function tableau() {
+  const t = await api("GET", "/api/admin/tableau"); DEV = t.devise; PHASES = t.phases; pastilles(t);
+  const h = new Date().getHours(), salut = h < 18 ? "Bonjour" : "Bonsoir";
+  C.innerHTML = `<div class="vue">${entete(new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }), salut + " 👋", `<a class="btn btn-vert petit" href="#projets">+ Nouveau projet</a>`)}
+    <div class="grille kpis">
+      <div class="carte kpi fonce"><small>Devis à traiter</small><b data-n="${t.devis_nouveaux}">0</b><span>${t.devis_mois} reçus sur 30 jours</span></div>
+      <div class="carte kpi"><small>En négociation</small><b data-n="${t.pipeline}" data-a>0</b><span>devis nouveaux, contactés, en RDV</span></div>
+      <div class="carte kpi"><small>Devis signés</small><b data-n="${t.signe}" data-a>0</b><span>${t.signes} sur ${t.total_devis} · ${t.total_devis ? Math.round(t.signes / t.total_devis * 100) : 0} % de conversion</span></div>
+      <div class="carte kpi"><small>Chantiers en cours</small><b data-n="${t.projets_actifs}">0</b><span>${t.messages_non_lus ? t.messages_non_lus + " message(s) client non lu(s)" : "aucun message en attente"}</span></div>
+      <div class="carte kpi"><small>Encaissé</small><b data-n="${t.encaisse}" data-a>0</b><span>reste à encaisser ${argent(t.reste, DEV)}</span></div>
+    </div>
+    <div class="grille deux-col" style="margin-top:16px">
+      <div class="carte"><h3>Devis reçus <small>12 derniers mois</small></h3><div class="graph" id="graph"></div></div>
+      <div class="carte"><h3>Répartition des devis <small>par statut</small></h3><div class="entonnoir" id="entonnoir"></div></div>
+    </div>
+    <div class="grille deux-col" style="margin-top:16px">
+      <div class="carte"><h3>Derniers devis <a href="#devis" style="font-size:12.5px;color:var(--or-fonce)">Tout voir →</a></h3><div id="derniers"></div></div>
+      <div class="carte"><h3>Chantiers en cours <a href="#projets" style="font-size:12.5px;color:var(--or-fonce)">Tout voir →</a></h3><div id="chantiers"></div></div>
+    </div></div>`;
+  $$(".kpi b").forEach((b) => compter(b, +b.dataset.n, 1100, (v) => b.hasAttribute("data-a") ? argent(v, DEV) : Math.round(v).toLocaleString("fr-FR")));
+  graphique($("#graph"), t.serie);
+  const max = Math.max(1, ...Object.values(t.par_statut).map((x) => x.n));
+  $("#entonnoir").innerHTML = Object.keys(STATUTS).map((s) => { const x = t.par_statut[s] || { n: 0, t: 0 };
+    return `<div class="l"><span>${STATUTS[s]}</span><div><i style="--w:${x.n / max * 100}%"></i></div><b>${x.n}</b></div>`; }).join("");
+  requestAnimationFrame(() => $$("#entonnoir i").forEach((i) => (i.style.width = i.style.getPropertyValue("--w"))));
+  $("#derniers").innerHTML = t.derniers_devis.map(ligneDevis).join("") || `<div class="vide">Aucun devis pour l’instant. Ils arrivent ici dès qu’un visiteur termine le configurateur.</div>`;
+  $$("#derniers .ligne").forEach((l) => l.onclick = () => ouvrirDevis(t.derniers_devis.find((d) => d.id == l.dataset.id)));
+  $("#chantiers").innerHTML = t.chantiers.map((p) => `<a class="ligne" href="#projets/${p.id}" style="text-decoration:none"><div class="av">${initiales(p.client || p.nom)}</div>
+    <div class="txt"><b>${esc(p.nom)}</b><small>${esc(t.phases[p.phase])}${p.livraison ? " · livraison " + esc(dateCourte(p.livraison)) : ""}</small><div class="prog" style="margin-top:6px"><i style="width:${p.avancement}%"></i></div></div>
+    <span class="mt">${p.avancement}%</span></a>`).join("") || `<div class="vide">Aucun chantier en cours.</div>`;
+}
+function graphique(el, serie) {
+  const W = 600, H = 200, g = 28, max = Math.max(4, ...serie.map((s) => s.n)), pas = (W - g) / serie.length, bw = Math.min(26, pas * .5);
+  const y = (v) => H - 20 - (v / max) * (H - 40);
+  const ticks = [0, Math.round(max / 2), max];
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Nombre de devis reçus par mois">
+    ${ticks.map((t) => `<line class="axe" x1="${g}" x2="${W}" y1="${y(t)}" y2="${y(t)}"/><text x="${g - 8}" y="${y(t) + 4}" text-anchor="end">${t}</text>`).join("")}
+    ${serie.map((s, i) => { const x = g + i * pas + pas / 2, h = H - 20 - y(s.n);
+      return `<g class="zone" data-i="${i}"><rect class="cible" x="${x - pas / 2}" y="0" width="${pas}" height="${H}"/>
+      ${s.n ? `<path class="barre" d="M${x - bw / 2} ${H - 20} V${y(s.n) + Math.min(4, h)} q0 -4 4 -4 H${x + bw / 2 - 4} q4 0 4 4 V${H - 20} Z"/>` : ""}
+      <text x="${x}" y="${H - 4}" text-anchor="middle">${s.mois}</text></g>`; }).join("")}</svg><div class="infobulle"></div>`;
+  const ib = $(".infobulle", el);
+  $$(".zone", el).forEach((z) => {
+    z.onmouseenter = () => { const s = serie[+z.dataset.i], r = z.getBoundingClientRect(), o = el.getBoundingClientRect();
+      ib.innerHTML = `<b>${s.mois}</b> · ${s.n} devis · ${argent(s.t, DEV)}`; ib.style.left = (r.left - o.left + r.width / 2) + "px"; ib.style.top = "30px"; ib.style.opacity = 1; };
+    z.onmouseleave = () => (ib.style.opacity = 0);
+  });
+}
+const ligneDevis = (d) => `<div class="ligne" data-id="${d.id}"><div class="av">${initiales(d.nom)}</div><div class="txt"><b>${esc(d.nom)}</b>
+  <small>${esc(d.numero)} · ${esc(d.ville || "—")} · ${esc(depuis(d.cree))}</small></div>${statut(d.statut)}<span class="mt">${argent(d.total, DEV)}</span></div>`;
+
+/* ---------------- devis ---------------- */
+let DEVIS = [], fDevis = "tous", qDevis = "";
+async function vueDevis() {
+  DEVIS = await api("GET", "/api/admin/devis");
+  C.innerHTML = `<div class="vue">${entete("Demandes", "Devis reçus", `<button class="btn btn-ligne petit" id="csv" style="color:var(--vert)">Exporter (CSV)</button><a class="btn btn-or petit" href="#nouveau-devis">+ Créer un devis</a>`)}
+    <div class="filtres" id="fd"></div><div class="carte tab-wrap"><table class="tab"><thead><tr><th>Client</th><th>N°</th><th>Projet</th><th>Ville</th><th>Reçu</th><th>Statut</th><th style="text-align:right">Montant TTC</th></tr></thead><tbody id="td"></tbody></table></div></div>`;
+  $("#csv").onclick = exporter; listeDevis();
+}
+function listeDevis() {
+  const n = (s) => DEVIS.filter((d) => s === "tous" || d.statut === s).length;
+  $("#fd").innerHTML = ["tous", ...Object.keys(STATUTS)].map((s) => `<button data-s="${s}" class="${s === fDevis ? "on" : ""}">${s === "tous" ? "Tous" : STATUTS[s]} · ${n(s)}</button>`).join("")
+    + `<input placeholder="Rechercher un nom, un numéro…" value="${esc(qDevis)}">`;
+  $$("#fd button").forEach((b) => b.onclick = () => { fDevis = b.dataset.s; listeDevis(); });
+  const inp = $("#fd input"); inp.oninput = () => { qDevis = inp.value; remplir(); };
+  const remplir = () => {
+    const q = qDevis.toLowerCase();
+    const l = DEVIS.filter((d) => (fDevis === "tous" || d.statut === fDevis) && (!q || (d.nom + d.numero + d.tel + d.ville).toLowerCase().includes(q)));
+    $("#td").innerHTML = l.map((d) => `<tr data-id="${d.id}"><td><b>${esc(d.nom)}</b><br><small style="color:var(--gris)">${esc(d.tel)}</small></td><td>${esc(d.numero)}</td>
+      <td>${esc(resume(d))}</td><td>${esc(d.ville || "—")}</td><td>${esc(depuis(d.cree))}</td><td>${statut(d.statut)}</td><td style="text-align:right;font-weight:700">${argent(d.total, DEV)}</td></tr>`).join("")
+      || `<tr><td colspan="7" class="vide">Aucun devis.</td></tr>`;
+    $$("#td tr[data-id]").forEach((r) => r.onclick = () => ouvrirDevis(DEVIS.find((d) => d.id == r.dataset.id)));
+  };
+  remplir();
+}
+const resume = (d) => (d.calcul.lignes || []).filter((l) => !["option", "pose", "deplacement"].includes(l.type)).map((l) => l.libelle.split(" — ")[0]).join(", ");
+function exporter() {
+  const l = [["Numéro", "Date", "Nom", "Téléphone", "E-mail", "Ville", "Projet", "Total TTC", "Statut", "Message"]].concat(DEVIS.map((d) =>
+    [d.numero, new Date(d.cree * 1000).toLocaleDateString("fr-FR"), d.nom, d.tel, d.email, d.ville, resume(d), Math.round(d.total), STATUTS[d.statut], d.message]));
+  const csv = "﻿" + l.map((r) => r.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(";")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "devis-meublora.csv"; a.click();
+}
+function tiroir(html) { $("#tiroir-c").innerHTML = html; $("#tiroir").classList.add("on"); }
+const fermerTiroir = () => $("#tiroir").classList.remove("on");
+$("#tiroir .voile").onclick = fermerTiroir; $("#tiroir .fermer").onclick = fermerTiroir;
+function ouvrirDevis(d) {
+  const c = d.calcul, tel = d.tel.replace(/[^\d+]/g, ""), wa = tel.replace(/^\+/, "").replace(/^0/, "212");
+  tiroir(`<div class="surtitre">${esc(d.numero)} · ${esc(date(d.cree))}</div><h2 style="font-family:var(--serif);font-weight:500;font-size:34px;color:var(--vert);margin:4px 0 14px">${esc(d.nom)}</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px"><a class="btn btn-vert petit" href="tel:${esc(tel)}">Appeler ${esc(d.tel)}</a>
+      <a class="btn btn-or petit" target="_blank" rel="noopener" href="https://wa.me/${esc(wa)}?text=${encodeURIComponent("Bonjour " + d.nom + ", ici Meublora au sujet de votre devis " + d.numero + ".")}">WhatsApp</a>
+      ${d.email ? `<a class="btn btn-ligne petit" style="color:var(--vert)" href="mailto:${esc(d.email)}?subject=${encodeURIComponent("Votre devis Meublora " + d.numero)}">E-mail</a>` : ""}</div>
+    <div class="carte" style="margin-bottom:14px"><h3>Statut</h3><div class="statuts-choix">${Object.keys(STATUTS).map((s) => `<button class="s-${s} ${s === d.statut ? "on" : ""}" data-s="${s}">${STATUTS[s]}</button>`).join("")}</div>
+      <div class="champ" style="margin-top:14px"><label>Note interne</label><textarea id="note" rows="3">${esc(d.note)}</textarea></div>
+      <button class="btn btn-vert petit" id="enr-note" style="margin-top:10px">Enregistrer la note</button></div>
+    <div class="carte" style="margin-bottom:14px"><h3>Estimation <small>${esc(d.ville || "")}</small></h3>
+      <table class="lignes-calc">${c.lignes.map((l) => `<tr><td>${esc(l.libelle)}<br><small style="color:var(--gris)">${l.unite === "%" ? nb(l.quantite) + " %" : nb(l.quantite) + " " + esc(l.unite)}</small></td><td>${argent(l.montant, DEV)}</td></tr>`).join("")}
+      ${c.remise ? `<tr><td>Remise ${nb(c.remise_pct)} %</td><td>− ${argent(c.remise, DEV)}</td></tr>` : ""}
+      <tr><td>Total HT</td><td>${argent(c.ht, DEV)}</td></tr><tr><td>TVA ${nb(c.tva_pct)} %</td><td>${argent(c.tva, DEV)}</td></tr>
+      <tr><td><b>Total TTC</b></td><td style="font-size:17px;color:var(--vert)">${argent(c.ttc, DEV)}</td></tr></table></div>
+    <div class="carte" style="margin-bottom:14px"><h3>Document <small>${d.source === "admin" ? "devis établi par l’atelier" : "estimation du site"} · ${d.lang === "en" ? "anglais" : "français"}</small></h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-vert petit" id="d-pdf">Télécharger le PDF</button>
+      <a class="btn btn-ligne petit" style="color:var(--vert)" href="#nouveau-devis/${d.id}">${d.source === "admin" ? "Modifier" : "Transformer en devis définitif"}</a>
+      ${d.projet_id ? `<button class="btn btn-ligne petit" style="color:var(--vert)" id="d-depot">Déposer dans l’espace client</button>` : ""}</div></div>
+    ${d.message ? `<div class="carte" style="margin-bottom:14px"><h3>Message du client</h3><p style="margin:0;white-space:pre-wrap">${esc(d.message)}</p></div>` : ""}
+    <div style="display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap">
+      ${d.projet_id ? `<a class="btn btn-vert" href="#projets/${d.projet_id}">Ouvrir le projet client →</a>` : `<button class="btn btn-vert" id="conv">Créer le projet client →</button>`}
+      <button class="lien-sup" id="sup-devis">Supprimer ce devis</button></div>`);
+  const maj = async (corps) => { try { const n = await api("PATCH", "/api/admin/devis/" + d.id, corps); Object.assign(d, n); toast("Enregistré."); if (location.hash.startsWith("#devis")) listeDevis(); return n; } catch (e) { garde(e); } };
+  $$(".statuts-choix button").forEach((b) => b.onclick = async () => { await maj({ statut: b.dataset.s }); $$(".statuts-choix button").forEach((x) => x.classList.toggle("on", x === b)); });
+  $("#enr-note").onclick = () => maj({ note: $("#note").value });
+  $("#d-pdf").onclick = (e) => pdfDevis(d, e.currentTarget);
+  if ($("#d-depot")) $("#d-depot").onclick = (e) => deposerDevis(d, e.currentTarget);
+  if ($("#conv")) $("#conv").onclick = async () => { try { const r = await api("POST", `/api/admin/devis/${d.id}/projet`); fermerTiroir(); toast("Projet créé : le code client est prêt."); location.hash = "#projets/" + r.projet_id; } catch (e) { garde(e); } };
+  $("#sup-devis").onclick = async () => { if (!confirm("Supprimer définitivement ce devis ?")) return; await api("DELETE", "/api/admin/devis/" + d.id).catch(garde); fermerTiroir(); route(); };
+}
+
+
+/* ---------------- devis : PDF et création ---------------- */
+let CONTACT = null;
+const contactSite = async () => CONTACT || (CONTACT = (await api("GET", "/api/admin/reglages")).contact);
+const jjmmaaaa = (ts) => new Date(ts * 1000).toLocaleDateString("fr-FR");
+const docDe = (d) => ({ numero: d.numero, date: jjmmaaaa(d.maj || d.cree), nom: d.nom, tel: d.tel, email: d.email, adresse: d.config.adresse,
+  objet: d.config.objet, conditions: d.config.conditions, validite: d.config.validite || 30, calcul: d.calcul, estimatif: d.source !== "admin" });
+async function pdfDevis(d, b) {
+  if (b) { b.disabled = true; b.dataset.t = b.textContent; b.textContent = "Préparation du PDF…"; }
+  try { await M.devisPDF(docDe(d), await contactSite()); } catch (e) { toast(e.message, true); }
+  if (b) { b.disabled = false; b.textContent = b.dataset.t; }
+}
+async function deposerDevis(d, b) {
+  b.disabled = true; const t0 = b.textContent; b.textContent = "Envoi…";
+  try {
+    const blob = await M.devisPDF(docDe(d), await contactSite(), "blob");
+    const titre = (d.lang === "en" ? "Quote " : "Devis ") + d.numero;
+    await api("POST", `/api/admin/projets/${d.projet_id}/documents?titre=${encodeURIComponent(titre)}`, blob, "application/pdf");
+    toast("Devis déposé dans l’espace du client.");
+  } catch (e) { garde(e); }
+  b.disabled = false; b.textContent = t0;
+}
+
+const CONDITIONS = {
+  fr: (a) => `Acompte de ${a} % à la commande, solde à la livraison.\nDélai de fabrication : 4 à 6 semaines après validation des plans 3D.\nPrix établis pour les dimensions indiquées ; toute modification fera l’objet d’un avenant.`,
+  en: (a) => `${a} % deposit on order, balance on delivery.\nManufacturing time: 4 to 6 weeks after approval of the 3D plans.\nPrices based on the dimensions stated; any change will be covered by an amendment.`,
+};
+let ND = null, ND_T = null, ND_calc = null, ndTimer;
+async function nouveauDevis(id) {
+  const r = await api("GET", "/api/admin/reglages"); ND_T = r.tarifs; CONTACT = r.contact; DEV = ND_T.devise;
+  const T = ND_T, fr = (s) => M.lg(s, "fr");
+  ND = { id: null, nom: "", tel: "", email: "", message: "", adresse: "", ville: T.villes[0]?.nom || "", objet: "", lang: "fr",
+    pieces: [], options: [], libres: [], remise: 0, sans_pose: false, validite: 30, conditions: CONDITIONS.fr(T.acompte) };
+  if (id) {
+    const d = (await api("GET", "/api/admin/devis")).find((x) => x.id === id);
+    if (!d) { toast("Devis introuvable.", true); location.hash = "#devis"; return; }
+    const c = d.config || {};
+    Object.assign(ND, { id: d.id, numero: d.numero, nom: d.nom, tel: d.tel, email: d.email, message: d.message, adresse: c.adresse || "", ville: c.ville || ND.ville,
+      objet: c.objet || "", lang: c.lang === "en" ? "en" : "fr", pieces: c.pieces || [], options: c.options || [], libres: c.libres || [],
+      remise: c.remise || 0, sans_pose: !!c.sans_pose, validite: c.validite || 30, conditions: c.conditions || CONDITIONS[c.lang === "en" ? "en" : "fr"](T.acompte) });
+  }
+  const v = (k) => esc(ND[k] ?? "");
+  C.innerHTML = `<div class="vue nd">${entete(ND.id ? "Devis " + esc(ND.numero) : "Nouveau devis", ND.id ? "Modifier le devis" : "Créer un devis",
+      `<a class="btn btn-ligne petit" href="#devis" style="color:var(--vert)">← Devis reçus</a>`)}
+    <div class="nd-grille"><div class="nd-gauche">
+      <div class="carte"><h3>Client</h3><div class="form">
+        <div class="champ"><label>Nom du client *</label><input data-k="nom" value="${v("nom")}" placeholder="M. et Mme Alaoui"></div>
+        <div class="champ"><label>Téléphone</label><input data-k="tel" value="${v("tel")}" placeholder="06 …"></div>
+        <div class="champ"><label>E-mail</label><input data-k="email" value="${v("email")}"></div>
+        <div class="champ"><label>Ville</label><select data-k="ville">${T.villes.map((x) => `<option value="${esc(x.nom)}" ${x.nom === ND.ville ? "selected" : ""}>${esc(fr(x.nom))}${x.frais ? " (+" + argent(x.frais, DEV) + ")" : ""}</option>`).join("")}</select></div>
+        <div class="champ large"><label>Adresse du chantier</label><input data-k="adresse" value="${v("adresse")}" placeholder="Rue, quartier, ville"></div>
+        <div class="champ large"><label>Objet du devis</label><input data-k="objet" value="${v("objet")}" placeholder="Cuisine en L laquée et dressing chambre parentale"></div>
+        <div class="champ"><label>Langue du document</label><div class="seg" id="nd-lang"><button type="button" data-l="fr">Français</button><button type="button" data-l="en">English</button></div></div>
+      </div></div>
+      <div class="carte"><h3>Ouvrages du catalogue <small>prix de la grille « Tarifs du devis »</small></h3>
+        <div id="nd-pieces"></div>
+        <div class="nd-ajout">${T.types.map((x) => `<button type="button" class="btn btn-ligne petit" data-t="${esc(x.id)}" style="color:var(--vert)">+ ${esc(fr(x.nom))}</button>`).join("")}</div></div>
+      <div class="carte"><h3>Options</h3><div class="nd-options" id="nd-options"></div></div>
+      <div class="carte"><h3>Lignes libres <small>fourniture, électroménager, travaux…</small></h3>
+        <div id="nd-libres"></div><button type="button" class="btn btn-ligne petit" id="nd-aj-libre" style="color:var(--vert);margin-top:10px">+ Ajouter une ligne</button></div>
+      <div class="carte"><h3>Conditions</h3><div class="form">
+        <div class="champ"><label>Remise (%)</label><input data-k="remise" type="number" min="0" max="50" step="0.5" value="${v("remise")}"></div>
+        <div class="champ"><label>Validité (jours)</label><input data-k="validite" type="number" min="1" max="365" value="${v("validite")}"></div>
+        <label class="nd-case"><input type="checkbox" data-k="sans_pose" ${ND.sans_pose ? "checked" : ""}> Sans livraison ni pose</label>
+        <div class="champ large"><label>Conditions imprimées sur le devis</label><textarea data-k="conditions" rows="4">${v("conditions")}</textarea></div>
+        <div class="champ large"><label>Note interne (non imprimée)</label><textarea data-k="message" rows="2">${v("message")}</textarea></div>
+      </div></div>
+    </div>
+    <aside class="carte nd-recap"><div class="surtitre">Total du devis</div><div class="nd-ttc" id="nd-ttc">—</div><div id="nd-sous" style="color:var(--gris);font-size:13px">Ajoutez un ouvrage ou une ligne libre.</div>
+      <table class="lignes-calc" id="nd-lignes"></table>
+      <div style="display:grid;gap:8px;margin-top:16px">
+        <button class="btn btn-vert" id="nd-pdf">${ND.id ? "Enregistrer et télécharger le PDF" : "Créer le devis et télécharger le PDF"}</button>
+        <button class="btn btn-ligne petit" id="nd-apercu" style="color:var(--vert)">Aperçu du document</button>
+      </div></aside></div></div>`;
+
+  $$(".nd [data-k]").forEach((el) => el.addEventListener(el.type === "checkbox" || el.tagName === "SELECT" ? "change" : "input", () => {
+    ND[el.dataset.k] = el.type === "checkbox" ? el.checked : el.type === "number" ? +el.value : el.value; recalculer();
+  }));
+  const langue = () => $$("#nd-lang button").forEach((b) => b.classList.toggle("on", b.dataset.l === ND.lang));
+  $$("#nd-lang button").forEach((b) => b.onclick = () => {
+    const ancien = ND.lang; ND.lang = b.dataset.l; langue();
+    if (ND.conditions.trim() === CONDITIONS[ancien](T.acompte).trim()) { ND.conditions = CONDITIONS[ND.lang](T.acompte); $('[data-k="conditions"]').value = ND.conditions; }
+    recalculer();
+  });
+  langue();
+  $$(".nd-ajout button").forEach((b) => b.onclick = () => { const x = T.types.find((y) => y.id === b.dataset.t);
+    ND.pieces.push({ type: x.id, quantite: x.defaut, gamme: T.gammes[1]?.id || T.gammes[0].id }); ndPieces(); ndOptions(); recalculer(); });
+  $("#nd-aj-libre").onclick = () => { ND.libres.push({ libelle: "", quantite: 1, unite: "u", pu: 0 }); ndLibres(); $("#nd-libres .nd-libre:last-child input").focus(); };
+  $("#nd-apercu").onclick = async () => {
+    if (!ND_calc) { toast("Rien à afficher pour l’instant.", true); return; }
+    modale(`<div class="nd-apercu">${M.devisHTML(ndDoc(), CONTACT)}</div><div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn btn-vert petit" onclick="fermerModale()">Fermer</button></div>`);
+    $("#modale .boite").classList.add("large-doc");
+  };
+  $("#nd-pdf").onclick = enregistrerND;
+  ndPieces(); ndOptions(); ndLibres(); recalculer();
+}
+const ndConfig = () => ({ pieces: ND.pieces, options: ND.options, ville: ND.ville, lang: ND.lang, libres: ND.libres.filter((l) => l.libelle.trim()),
+  remise: ND.remise, sans_pose: ND.sans_pose, adresse: ND.adresse, validite: ND.validite, conditions: ND.conditions, objet: ND.objet });
+const ndDoc = (numero) => ({ numero: numero || ND.numero || "—", date: new Date().toLocaleDateString("fr-FR"), nom: ND.nom || "—", tel: ND.tel, email: ND.email,
+  adresse: ND.adresse, objet: ND.objet, conditions: ND.conditions, validite: ND.validite, calcul: ND_calc, estimatif: false });
+function ndPieces() {
+  const T = ND_T, fr = (s) => M.lg(s, "fr");
+  $("#nd-pieces").innerHTML = ND.pieces.map((p, i) => { const x = T.types.find((y) => y.id === p.type); if (!x) return "";
+    return `<div class="nd-piece" data-i="${i}"><b>${esc(fr(x.nom))}</b>
+      <label class="nd-qte"><input type="number" min="0" step="${x.pas}" value="${p.quantite}"><span>${esc(fr(x.unite))}</span></label>
+      <select>${T.gammes.map((g) => `<option value="${esc(g.id)}" ${g.id === p.gamme ? "selected" : ""}>${esc(fr(g.nom))} — ${argent(x.prix[g.id] || 0, DEV)} / ${esc(fr(x.unite))}</option>`).join("")}</select>
+      <button type="button" class="suppr" title="Retirer">✕</button></div>`; }).join("") || `<p class="nd-vide">Aucun ouvrage. Ajoutez-en avec les boutons ci-dessous.</p>`;
+  $$("#nd-pieces .nd-piece").forEach((el) => { const p = ND.pieces[+el.dataset.i];
+    $("input", el).oninput = (e) => { p.quantite = +e.target.value; recalculer(); };
+    $("select", el).onchange = (e) => { p.gamme = e.target.value; recalculer(); };
+    $(".suppr", el).onclick = () => { ND.pieces.splice(+el.dataset.i, 1); ndPieces(); ndOptions(); recalculer(); }; });
+}
+function ndOptions() {
+  const T = ND_T, choisis = new Set(ND.pieces.map((p) => p.type)), fr = (s) => M.lg(s, "fr");
+  const dispo = T.options.filter((o) => !o.pour.length || o.pour.some((x) => choisis.has(x)));
+  ND.options = ND.options.filter((id) => dispo.find((o) => o.id === id));
+  const det = (o) => o.mode === "pct" ? `+ ${nb(o.prix)} %` : o.mode === "unite" ? `${argent(o.prix, DEV)} / unité` : argent(o.prix, DEV);
+  $("#nd-options").innerHTML = dispo.map((o) => `<label class="nd-case"><input type="checkbox" value="${esc(o.id)}" ${ND.options.includes(o.id) ? "checked" : ""}> ${esc(fr(o.nom))} <small>${det(o)}</small></label>`).join("")
+    || `<p class="nd-vide">Les options apparaissent selon les ouvrages choisis.</p>`;
+  $$("#nd-options input").forEach((c) => c.onchange = () => { ND.options = $$("#nd-options input:checked").map((x) => x.value); recalculer(); });
+}
+function ndLibres() {
+  $("#nd-libres").innerHTML = ND.libres.length ? `<div class="nd-libre nd-tete"><span>Désignation</span><span>Qté</span><span>Unité</span><span>P.U. HT</span><span></span></div>` + ND.libres.map((l, i) => `<div class="nd-libre" data-i="${i}">
+      <input data-c="libelle" value="${esc(l.libelle)}" placeholder="Plan de travail quartz, four encastrable…"><input data-c="quantite" type="number" min="0" step="any" value="${l.quantite}">
+      <input data-c="unite" value="${esc(l.unite)}"><input data-c="pu" type="number" min="0" step="any" value="${l.pu}"><button type="button" class="suppr" title="Retirer">✕</button></div>`).join("") : "";
+  $$("#nd-libres .nd-libre[data-i]").forEach((el) => { const l = ND.libres[+el.dataset.i];
+    $$("input", el).forEach((i) => i.oninput = () => { l[i.dataset.c] = i.type === "number" ? +i.value : i.value; recalculer(); });
+    $(".suppr", el).onclick = () => { ND.libres.splice(+el.dataset.i, 1); ndLibres(); recalculer(); }; });
+}
+function recalculer() {
+  clearTimeout(ndTimer);
+  ndTimer = setTimeout(async () => {
+    const cfg = ndConfig();
+    if (!cfg.pieces.length && !cfg.libres.length) { ND_calc = null; $("#nd-ttc").textContent = "—"; $("#nd-sous").textContent = "Ajoutez un ouvrage ou une ligne libre."; $("#nd-lignes").innerHTML = ""; return; }
+    try { ND_calc = await api("POST", "/api/admin/estimer", cfg); } catch (e) { return garde(e); }
+    const c = ND_calc, A = (n) => argent(n, c.devise);
+    compter($("#nd-ttc"), c.ttc, 500, (x) => A(x));
+    $("#nd-sous").textContent = `TTC · acompte ${nb(c.acompte_pct)} % : ${A(c.acompte)}`;
+    $("#nd-lignes").innerHTML = c.lignes.map((l) => `<tr><td>${esc(l.libelle)}<br><small style="color:var(--gris)">${l.unite === "%" ? nb(l.quantite) + " %" : nb(l.quantite) + " " + esc(l.unite) + " × " + A(l.pu)}</small></td><td>${A(l.montant)}</td></tr>`).join("")
+      + (c.remise ? `<tr><td>Total avant remise</td><td>${A(c.brut)}</td></tr><tr><td>Remise ${nb(c.remise_pct)} %</td><td>− ${A(c.remise)}</td></tr>` : "")
+      + `<tr><td>Total HT</td><td>${A(c.ht)}</td></tr><tr><td>TVA ${nb(c.tva_pct)} %</td><td>${A(c.tva)}</td></tr><tr><td><b>Total TTC</b></td><td style="font-size:17px;color:var(--vert)">${A(c.ttc)}</td></tr>`;
+  }, 150);
+}
+async function enregistrerND() {
+  const b = $("#nd-pdf");
+  if (!ND.nom.trim()) { toast("Indiquez le nom du client.", true); $('[data-k="nom"]').focus(); return; }
+  const cfg = ndConfig();
+  if (!cfg.pieces.length && !cfg.libres.length) { toast("Ajoutez au moins un ouvrage ou une ligne.", true); return; }
+  b.disabled = true; const t0 = b.textContent; b.textContent = "Enregistrement…";
+  try {
+    const corps = { nom: ND.nom, tel: ND.tel, email: ND.email, message: ND.message, config: cfg };
+    const d = ND.id ? await api("PUT", "/api/admin/devis/" + ND.id, corps) : await api("POST", "/api/admin/devis", corps);
+    ND.id = d.id; ND.numero = d.numero; history.replaceState(null, "", "#nouveau-devis/" + d.id);
+    $(".nd .entete .surtitre").textContent = "Devis " + d.numero; $(".nd .entete h1").textContent = "Modifier le devis";
+    b.textContent = "Préparation du PDF…";
+    await M.devisPDF(docDe(d), CONTACT);
+    toast(`Devis ${d.numero} enregistré et téléchargé.`);
+    b.textContent = "Enregistrer et télécharger le PDF"; b.disabled = false; return;
+  } catch (e) { garde(e); }
+  b.disabled = false; b.textContent = t0;
+}
+
+/* ---------------- projets ---------------- */
+async function projets() {
+  const l = await api("GET", "/api/admin/projets");
+  if (!PHASES.length) { const t = await api("GET", "/api/admin/tableau"); PHASES = t.phases; DEV = t.devise; pastilles(t); }
+  C.innerHTML = `<div class="vue">${entete("Suivi de chantier", "Projets clients", `<button class="btn btn-vert petit" id="nouveau">+ Nouveau projet</button>`)}
+    <div class="grille projets">${l.map((p) => `<a class="carte pcarte" href="#projets/${p.id}" style="text-decoration:none">
+      <div class="img" style="${p.couverture ? `background-image:url('${esc(p.couverture)}')` : `background-image:url('/assets/monogramme-or.png');background-size:80px;background-repeat:no-repeat`}">
+        <span class="ph">${esc(PHASES[p.phase])}</span>${p.non_lus ? `<span class="nl">${p.non_lus} message${p.non_lus > 1 ? "s" : ""}</span>` : ""}</div>
+      <div class="corps"><b>${esc(p.nom)}</b><small>${esc(p.client || "—")}${p.ville ? " · " + esc(p.ville) : ""}</small>
+        <div class="prog"><i style="width:${p.avancement}%"></i></div>
+        <small style="display:flex;justify-content:space-between"><span>${p.avancement}% · ${p.livraison ? "livraison " + esc(dateCourte(p.livraison)) : "date à fixer"}</span><span>vu ${esc(depuis(p.vu))}</span></small></div></a>`).join("")
+      || `<div class="carte vide">Aucun projet. Créez-en un, ou convertissez un devis signé.</div>`}</div></div>`;
+  $("#nouveau").onclick = () => modale(`<h2>Nouveau projet</h2><form id="fn" class="form">
+      <div class="champ large"><label>Nom du projet *</label><input name="nom" required placeholder="Villa Anfa — cuisine & dressing"></div>
+      <div class="champ"><label>Client</label><input name="client"></div><div class="champ"><label>Téléphone</label><input name="tel"></div>
+      <div class="champ"><label>Ville</label><input name="ville"></div><div class="champ"><label>Montant TTC</label><input name="montant" type="number" min="0"></div>
+      <div class="champ"><label>Livraison prévue</label><input name="livraison" type="date"></div>
+      <div class="large" style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn btn-ligne petit" onclick="fermerModale()" style="color:var(--vert)">Annuler</button><button class="btn btn-vert petit">Créer</button></div></form>`,
+    () => $("#fn").onsubmit = async (e) => { e.preventDefault(); try { const p = await api("POST", "/api/admin/projets", Object.fromEntries(new FormData(e.target))); fermerModale(); location.hash = "#projets/" + p.id; } catch (er) { garde(er); } });
+}
+function modale(html, apres) { $("#modale-c").className = "boite"; $("#modale-c").innerHTML = html; $("#modale").classList.add("on"); apres && apres(); }
+function fermerModale() { $("#modale").classList.remove("on"); }
+$("#modale").onclick = (e) => { if (e.target.id === "modale") fermerModale(); };
+
+let P = null, onglet = "general";
+async function projet(id) {
+  if (!PHASES.length) { const t = await api("GET", "/api/admin/tableau"); PHASES = t.phases; DEV = t.devise; pastilles(t); }
+  P = await api("GET", "/api/admin/projets/" + id); rendreProjet();
+}
+function rendreProjet() {
+  const p = P;
+  C.innerHTML = `<div class="vue"><a href="#projets" style="font-size:13px;color:var(--gris);text-decoration:none">← Tous les projets</a>
+    ${entete(esc(p.client || "Projet"), esc(p.nom), `<a class="btn btn-ligne petit" href="/espace" target="_blank" style="color:var(--vert)">Espace client ↗</a>`)}
+    <div class="onglets">${[["general", "Général"], ["journal", `Journal · ${p.journal.length}`], ["360", `Visites 360° · ${p.panoramas.length}`], ["docs", `Documents · ${p.documents.length}`], ["messages", `Messages · ${p.messages.length}`]]
+      .map(([k, n]) => `<button data-o="${k}" class="${k === onglet ? "on" : ""}">${n}</button>`).join("")}</div><div id="ong"></div></div>`;
+  $$(".onglets button").forEach((b) => b.onclick = () => { onglet = b.dataset.o; rendreProjet(); });
+  ({ general, journal, "360": vues360, docs, messages })[onglet]();
+}
+const majP = (n) => { P = n; rendreProjet(); };
+function general() {
+  const p = P, msg = `Bonjour ${p.client || ""}, votre espace client Meublora est prêt : suivez l'avancement de votre projet « ${p.nom} » et vos visites 360° sur ${location.origin}/espace avec le code ${p.code}`;
+  $("#ong").innerHTML = `<div class="grille deux-col">
+    <div class="grille" style="align-content:start">
+      <div class="carte"><h3>Étape du chantier <small>visible par le client</small></h3>
+        <div class="phases-choix">${PHASES.map((n, i) => `<button data-i="${i}" class="${i < p.phase ? "fait" : i === p.phase ? "on" : ""}">${i + 1}. ${esc(n)}</button>`).join("")}</div>
+        <div class="champ" style="margin-top:18px"><label>Avancement : <b id="av-v">${p.avancement}%</b></label><input type="range" id="av" min="0" max="100" step="1" value="${p.avancement}" style="accent-color:var(--or)"></div></div>
+      <div class="carte"><h3>Fiche du projet</h3><form class="form" id="fp">
+        <div class="champ large"><label>Nom du projet</label><input name="nom" value="${esc(p.nom)}" required></div>
+        <div class="champ"><label>Client</label><input name="client" value="${esc(p.client)}"></div><div class="champ"><label>Téléphone</label><input name="tel" value="${esc(p.tel)}"></div>
+        <div class="champ"><label>Ville</label><input name="ville" value="${esc(p.ville)}"></div><div class="champ"><label>Livraison prévue</label><input name="livraison" type="date" value="${esc(p.livraison)}"></div>
+        <div class="champ"><label>Montant TTC (${DEV})</label><input name="montant" type="number" min="0" value="${p.montant}"></div><div class="champ"><label>Déjà réglé (${DEV})</label><input name="paye" type="number" min="0" value="${p.paye}"></div>
+        <div class="champ large"><label>Mot du chef de projet (affiché en tête de l’espace client)</label><textarea name="mot" rows="3">${esc(p.mot)}</textarea></div>
+        <div class="large"><button class="btn btn-vert petit">Enregistrer</button></div></form></div></div>
+    <div class="grille" style="align-content:start">
+      <div class="codebox"><div class="surtitre" style="color:var(--or-clair)">Code d’accès client</div><code>${esc(p.code)}</code>
+        <small style="color:rgba(243,239,230,.65)">Dernière visite : ${esc(depuis(p.vu))}</small>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-or petit" id="copier">Copier le message</button>
+          ${p.tel ? `<a class="btn btn-ligne petit" target="_blank" rel="noopener" href="https://wa.me/${esc(p.tel.replace(/\D/g, "").replace(/^0/, "212"))}?text=${encodeURIComponent(msg)}">WhatsApp</a>` : ""}
+          <button class="btn btn-ligne petit" id="regen">Nouveau code</button></div></div>
+      <div class="carte"><h3>Photo de couverture</h3>
+        <label class="depot" style="${p.couverture ? `background:url('${esc(p.couverture)}') center/cover;color:var(--creme);min-height:160px` : ""}"><input type="file" accept="image/*" id="couv">${p.couverture ? "" : "Déposer une photo"}</label></div>
+      <div class="carte"><h3>Zone sensible</h3><button class="lien-sup" id="sup-p">Supprimer le projet et toutes ses photos</button></div></div></div>`;
+  $$(".phases-choix button").forEach((b) => b.onclick = async () => {
+    const ph = +b.dataset.i, av = Math.max(P.avancement, Math.round(ph / (PHASES.length - 1) * 100));
+    majP(await api("PATCH", "/api/admin/projets/" + P.id, { phase: ph, avancement: ph === PHASES.length - 1 ? 100 : av }).catch(garde) || P); toast("Étape mise à jour.");
+  });
+  const av = $("#av"); av.oninput = () => ($("#av-v").textContent = av.value + "%");
+  av.onchange = async () => { P = await api("PATCH", "/api/admin/projets/" + P.id, { avancement: +av.value }).catch(garde) || P; toast("Avancement enregistré."); };
+  $("#fp").onsubmit = async (e) => { e.preventDefault(); try { majP(await api("PATCH", "/api/admin/projets/" + P.id, Object.fromEntries(new FormData(e.target)))); toast("Projet enregistré."); } catch (er) { garde(er); } };
+  $("#copier").onclick = () => navigator.clipboard.writeText(msg).then(() => toast("Message copié."));
+  $("#regen").onclick = async () => { if (confirm("Générer un nouveau code ? L’ancien cessera de fonctionner immédiatement.")) majP(await api("POST", `/api/admin/projets/${P.id}/code`).catch(garde) || P); };
+  $("#couv").onchange = async (e) => envoyerImage(e.target.files[0], `/api/admin/projets/${P.id}/couverture`, 2400);
+  $("#sup-p").onclick = async () => { if (!confirm("Supprimer définitivement ce projet, son journal, ses photos 360° et ses documents ?")) return; await api("DELETE", "/api/admin/projets/" + P.id).catch(garde); location.hash = "#projets"; };
+}
+async function envoyerImage(f, url, maxi, q = .84) {
+  if (!f) return; toast("Envoi en cours…");
+  try { const b = await reduire(f, maxi, q); majP(await api("POST", url, b, "image/jpeg")); toast("Image ajoutée."); } catch (e) { garde(e); }
+}
+function journal() {
+  const p = P;
+  $("#ong").innerHTML = `<div class="grille deux-col"><div class="carte"><h3>Journal du chantier</h3>
+      ${p.journal.map((j) => `<div class="jentree" data-id="${j.id}"><div class="t"><b>${esc(j.titre)}</b><small>${esc(date(j.date))} · ${esc(PHASES[j.phase] || "")}</small></div>
+        <p style="margin:6px 0 0;color:var(--gris)">${esc(j.texte)}</p>
+        <div class="miniatures">${(p.journal_brut[j.id] || []).map((f, k) => `<div class="m" style="background-image:url('${esc(j.photos[k])}')"><button data-f="${esc(f)}" title="Retirer">✕</button></div>`).join("")}
+          <label class="ajout" title="Ajouter des photos">+<input type="file" accept="image/*" multiple hidden></label></div>
+        <div style="margin-top:8px"><button class="lien-sup">Supprimer l’entrée</button></div></div>`).join("") || `<div class="vide">Aucune entrée. Le client verra ici chaque étape racontée.</div>`}</div>
+    <div class="carte" style="align-self:start"><h3>Nouvelle entrée</h3><form class="form" id="fj">
+      <div class="champ"><label>Date</label><input type="date" name="date" value="${auj()}" required></div>
+      <div class="champ"><label>Étape</label><select name="phase">${PHASES.map((n, i) => `<option value="${i}" ${i === p.phase ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></div>
+      <div class="champ large"><label>Titre *</label><input name="titre" required placeholder="Pose des caissons hauts"></div>
+      <div class="champ large"><label>Texte</label><textarea name="texte" rows="4" placeholder="Ce qui a été fait, la suite…"></textarea></div>
+      <div class="large"><button class="btn btn-vert petit">Publier</button></div></form></div></div>`;
+  $("#fj").onsubmit = async (e) => { e.preventDefault(); try { majP(await api("POST", `/api/admin/projets/${P.id}/journal`, Object.fromEntries(new FormData(e.target)))); toast("Entrée publiée."); } catch (er) { garde(er); } };
+  $$(".jentree").forEach((el) => {
+    const id = el.dataset.id;
+    $("input[type=file]", el).onchange = async (e) => { for (const f of e.target.files) await envoyerImage(f, `/api/admin/journal/${id}/photo`, 2000); };
+    $$(".m button", el).forEach((b) => b.onclick = async () => majP(await api("DELETE", `/api/admin/journal/${id}/photo/${b.dataset.f}`).catch(garde) || P));
+    $(".lien-sup", el).onclick = async () => { if (confirm("Supprimer cette entrée et ses photos ?")) majP(await api("DELETE", "/api/admin/journal/" + id).catch(garde) || P); };
+  });
+}
+let pv = null;
+function voir360(url, titre) { $("#apercu360").classList.add("on"); if (pv) try { pv.destroy(); } catch (e) {} pv = pannellum.viewer("pv", { type: "equirectangular", panorama: url, autoLoad: true, title: titre, hfov: 105, strings: { loadingLabel: "Chargement…" } }); }
+function fermer360() { $("#apercu360").classList.remove("on"); if (pv) try { pv.destroy(); pv = null; } catch (e) {} }
+function vues360() {
+  const p = P;
+  $("#ong").innerHTML = `<div class="carte" style="margin-bottom:16px"><form id="f360" class="form" style="align-items:end">
+      <div class="champ"><label>Nom de la vue</label><input name="titre" placeholder="Cuisine — après pose"></div>
+      <div class="champ"><label>Date de prise de vue</label><input name="date" type="date" value="${auj()}"></div>
+      <label class="depot large" id="d360"><input type="file" accept="image/jpeg,image/*" id="i360"><b>Déposer une photo 360°</b><br><small>Format équirectangulaire 2:1 (Ricoh Theta, Insta360…). Elle est optimisée automatiquement.</small></label></form></div>
+    <div class="grille panos">${p.panoramas.map((v) => `<div class="carte pano-c" data-id="${v.id}"><div class="apercu" style="background-image:url('${esc(v.url)}')" title="Aperçu 360°"></div>
+      <div class="corps"><input value="${esc(v.titre)}" aria-label="Nom"><div style="display:flex;justify-content:space-between;align-items:center"><small style="color:var(--gris)">${esc(date(v.date))}</small><button class="lien-sup">Retirer</button></div></div></div>`).join("")
+      || `<div class="carte vide">Aucune vue 360°. Le client verra ici son intérieur avant, pendant et après la pose.</div>`}</div>`;
+  const zone = $("#d360");
+  const envoyer = async (f) => {
+    if (!f) return; const fd = new FormData($("#f360"));
+    toast("Préparation de la photo 360°…");
+    try { const b = await reduire(f, 6000, .82);
+      majP(await api("POST", `/api/admin/projets/${P.id}/panoramas?titre=${encodeURIComponent(fd.get("titre") || "Vue 360°")}&date=${encodeURIComponent(fd.get("date") || auj())}`, b, "image/jpeg")); toast("Vue 360° publiée."); }
+    catch (e) { garde(e); }
+  };
+  $("#i360").onchange = (e) => envoyer(e.target.files[0]);
+  zone.ondragover = (e) => { e.preventDefault(); zone.classList.add("sur"); }; zone.ondragleave = () => zone.classList.remove("sur");
+  zone.ondrop = (e) => { e.preventDefault(); zone.classList.remove("sur"); envoyer(e.dataTransfer.files[0]); };
+  $$(".pano-c").forEach((el) => {
+    const v = p.panoramas.find((x) => x.id == el.dataset.id);
+    $(".apercu", el).onclick = () => voir360(v.url, v.titre);
+    $("input", el).onchange = async (e) => { P = await api("PATCH", "/api/admin/panoramas/" + v.id, { titre: e.target.value }).catch(garde) || P; toast("Nom enregistré."); };
+    $(".lien-sup", el).onclick = async () => { if (confirm("Retirer cette vue 360° ?")) majP(await api("DELETE", "/api/admin/panoramas/" + v.id).catch(garde) || P); };
+  });
+}
+function docs() {
+  $("#ong").innerHTML = `<div class="grille deux-col"><div class="carte"><h3>Documents partagés</h3>
+      ${P.documents.map((d) => `<div class="ligne" style="cursor:default"><div class="av" style="border-radius:8px;font-size:10px">PDF</div><div class="txt"><a href="${esc(d.url)}" target="_blank" style="text-decoration:none"><b>${esc(d.titre)}</b></a><small>${esc(date(d.cree))} · ${Math.max(1, Math.round(d.taille / 1024))} Ko</small></div>
+        <button class="lien-sup" data-id="${d.id}">Retirer</button></div>`).join("") || `<div class="vide">Aucun document.</div>`}</div>
+    <div class="carte" style="align-self:start"><h3>Ajouter un PDF</h3><div class="champ"><label>Titre</label><input id="dt" placeholder="Plans 3D validés"></div>
+      <label class="depot" style="margin-top:12px"><input type="file" accept="application/pdf" id="df">Choisir un PDF (25 Mo max)</label></div></div>`;
+  $("#df").onchange = async (e) => { const f = e.target.files[0]; if (!f) return; toast("Envoi…");
+    try { majP(await api("POST", `/api/admin/projets/${P.id}/documents?titre=${encodeURIComponent($("#dt").value || f.name.replace(/\.pdf$/i, ""))}`, f, "application/pdf")); toast("Document ajouté."); } catch (er) { garde(er); } };
+  $$("#ong .lien-sup").forEach((b) => b.onclick = async () => { if (confirm("Retirer ce document ?")) majP(await api("DELETE", "/api/admin/documents/" + b.dataset.id).catch(garde) || P); });
+}
+function messages() {
+  $("#ong").innerHTML = `<div class="carte" style="max-width:820px"><h3>Conversation avec ${esc(P.client || "le client")}</h3>
+    <div class="fil" id="fil">${P.messages.map((m) => `<div class="msg ${m.auteur}">${esc(m.texte)}<small>${m.auteur === "client" ? esc(P.client || "Client") : "Meublora"} · ${esc(depuis(m.cree))}</small></div>`).join("") || `<div class="vide">Aucun message.</div>`}</div>
+    <form id="fm" style="display:flex;gap:10px"><textarea id="mt" rows="2" style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--ligne);resize:none" placeholder="Répondre au client…"></textarea><button class="btn btn-vert petit">Envoyer</button></form></div>`;
+  $("#fil").scrollTop = 1e6;
+  $("#fm").onsubmit = async (e) => { e.preventDefault(); const t = $("#mt").value.trim(); if (!t) return; majP(await api("POST", `/api/admin/projets/${P.id}/messages`, { texte: t }).catch(garde) || P); };
+}
+
+/* ---------------- réalisations ---------------- */
+async function realisations() {
+  const l = await api("GET", "/api/admin/realisations");
+  C.innerHTML = `<div class="vue">${entete("Site public", "Réalisations", `<button class="btn btn-vert petit" id="nr">+ Ajouter</button>`)}
+    <p style="color:var(--gris);margin:-10px 0 20px">Les photos d’exemple sont à remplacer par vos propres projets : survolez une image pour la changer.</p>
+    <div class="grille reals">${l.map((r) => `<div class="carte real ${r.publie ? "" : "cache-p"}" data-id="${r.id}">
+      <div class="img" style="background-image:url('${esc(r.image)}')"><label>Changer la photo<input type="file" accept="image/*"></label></div>
+      <div class="corps"><b>${esc(r.titre)}</b><small style="color:var(--gris)">${esc(r.categorie)}${r.ville ? " · " + esc(r.ville) : ""}${r.annee ? " · " + esc(r.annee) : ""}</small>
+        <div class="act"><label class="interrupteur"><input type="checkbox" ${r.publie ? "checked" : ""}><i></i>En ligne</label>
+          <span><button class="btn btn-ligne petit modif" style="color:var(--vert);padding:7px 12px">Modifier</button> <button class="lien-sup">✕</button></span></div></div></div>`).join("")}</div></div>`;
+  const form = (r = {}) => `<h2>${r.id ? "Modifier" : "Nouvelle réalisation"}</h2><form class="form" id="fr">
+    <div class="champ large"><label>Titre *</label><input name="titre" value="${esc(r.titre)}" required></div>
+    <div class="champ"><label>Catégorie</label><input name="categorie" list="cats" value="${esc(r.categorie || "Cuisine")}"><datalist id="cats">${["Cuisine", "Dressing", "Salon", "Chambre", "Salle de bain", "Bureau", "Aménagement"].map((c) => `<option>${c}</option>`).join("")}</datalist></div>
+    <div class="champ"><label>Ville</label><input name="ville" value="${esc(r.ville)}"></div><div class="champ"><label>Année</label><input name="annee" value="${esc(r.annee || new Date().getFullYear())}"></div>
+    <div class="champ large"><label>Description</label><textarea name="description" rows="3">${esc(r.description)}</textarea></div>
+    <div class="large" style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="btn btn-ligne petit" style="color:var(--vert)" onclick="fermerModale()">Annuler</button><button class="btn btn-vert petit">Enregistrer</button></div></form>`;
+  const soumettre = (r) => $("#fr").onsubmit = async (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); d.publie = r ? !!r.publie : true;
+    try { await api(r ? "PATCH" : "POST", "/api/admin/realisations" + (r ? "/" + r.id : ""), d); fermerModale(); realisations(); toast("Enregistré" + (r ? "." : " : ajoutez maintenant la photo.")); } catch (er) { garde(er); } };
+  $("#nr").onclick = () => modale(form(), () => soumettre(null));
+  $$(".real").forEach((el) => {
+    const r = l.find((x) => x.id == el.dataset.id);
+    $(".modif", el).onclick = () => modale(form(r), () => soumettre(r));
+    $(".interrupteur input", el).onchange = async (e) => { await api("PATCH", "/api/admin/realisations/" + r.id, { ...r, publie: e.target.checked }).catch(garde); el.classList.toggle("cache-p", !e.target.checked); toast(e.target.checked ? "Publiée sur le site." : "Retirée du site."); };
+    $(".img input", el).onchange = async (e) => { const f = e.target.files[0]; if (!f) return; toast("Envoi…"); try { await api("POST", `/api/admin/realisations/${r.id}/image`, await reduire(f, 2000, .84), "image/jpeg"); realisations(); toast("Photo mise à jour."); } catch (er) { garde(er); } };
+    $(".lien-sup", el).onclick = async () => { if (confirm("Supprimer cette réalisation ?")) { await api("DELETE", "/api/admin/realisations/" + r.id).catch(garde); realisations(); } };
+  });
+}
+
+/* ---------------- tarifs ---------------- */
+let T = null, TDEF = null;
+async function tarifs() {
+  const r = await api("GET", "/api/admin/reglages"); T = r.tarifs; TDEF = r.defaut; rendreTarifs();
+}
+function rendreTarifs() {
+  const g = T.gammes, champ = (o, k, type = "text", attrs = "") => `<input type="${type}" data-k="${k}" value="${esc(o[k])}" ${attrs}>`;
+  C.innerHTML = `<div class="vue tarifs">${entete("Configurateur", "Tarifs du devis", `<button class="btn btn-ligne petit" id="defaut" style="color:var(--vert)">Tarifs par défaut</button><button class="btn btn-or petit" id="enr">Enregistrer</button>`)}
+    <p style="color:var(--gris);margin:-10px 0 20px">Ces prix alimentent le devis automatique du site et la page « Créer un devis ». Prix HT, par unité, pour chaque gamme.<br>Pour la version anglaise du site, écrivez les noms sous la forme <b>Français | English</b> (ex. : <i>Cuisine sur mesure | Custom kitchen</i>).</p>
+    <div class="carte" style="margin-bottom:16px"><h3>Paramètres généraux</h3><div class="form" id="tg">
+      <div class="champ"><label>Devise</label>${champ(T, "devise")}</div><div class="champ"><label>TVA (%)</label>${champ(T, "tva", "number")}</div>
+      <div class="champ"><label>Pose & livraison (% du sous-total)</label>${champ(T, "pose_pct", "number")}</div>
+      <div class="champ"><label>Fourchette affichée (± %)</label>${champ(T, "marge", "number")}</div><div class="champ"><label>Acompte (%)</label>${champ(T, "acompte", "number")}</div></div></div>
+    <div class="carte" style="margin-bottom:16px"><h3>Gammes</h3><table><thead><tr><th>Nom</th><th>Description affichée</th></tr></thead><tbody id="tga">
+      ${g.map((x, i) => `<tr data-i="${i}"><td style="width:180px">${champ(x, "nom")}</td><td>${champ(x, "desc")}</td></tr>`).join("")}</tbody></table></div>
+    <div class="carte tab-wrap" style="margin-bottom:16px"><h3>Espaces <button class="btn btn-ligne petit" id="aj-t" style="color:var(--vert)">+ Espace</button></h3><table><thead><tr><th>Nom</th><th>Unité</th><th>Libellé curseur</th><th>Min</th><th>Max</th><th>Pas</th><th>Défaut</th>
+      ${g.map((x) => `<th>${esc(x.nom)}</th>`).join("")}<th>Photo</th><th></th></tr></thead><tbody id="tty">
+      ${T.types.map((x, i) => `<tr data-i="${i}"><td style="min-width:170px">${champ(x, "nom")}</td><td style="width:80px">${champ(x, "unite")}</td><td style="min-width:150px">${champ(x, "libelle")}</td>
+        ${["min", "max", "pas", "defaut"].map((k) => `<td style="width:74px">${champ(x, k, "number", 'step="any"')}</td>`).join("")}
+        ${g.map((y) => `<td style="width:100px"><input type="number" data-prix="${esc(y.id)}" value="${x.prix[y.id] ?? 0}"></td>`).join("")}
+        <td style="min-width:150px">${champ(x, "image")}</td><td><button class="suppr" title="Retirer">✕</button></td></tr>`).join("")}</tbody></table></div>
+    <div class="carte tab-wrap" style="margin-bottom:16px"><h3>Options <button class="btn btn-ligne petit" id="aj-o" style="color:var(--vert)">+ Option</button></h3><table><thead><tr><th>Nom</th><th>Calcul</th><th>Prix / %</th><th>Réservée à (vide = tous)</th><th></th></tr></thead><tbody id="top">
+      ${T.options.map((o, i) => `<tr data-i="${i}"><td style="min-width:220px">${champ(o, "nom")}</td>
+        <td style="width:170px"><select data-k="mode">${[["forfait", "Forfait"], ["unite", "Par unité d’espace"], ["pct", "% des espaces"]].map(([v, n]) => `<option value="${v}" ${o.mode === v ? "selected" : ""}>${n}</option>`).join("")}</select></td>
+        <td style="width:110px">${champ(o, "prix", "number")}</td>
+        <td style="min-width:220px"><select multiple data-k="pour" size="3">${T.types.map((t) => `<option value="${esc(t.id)}" ${o.pour.includes(t.id) ? "selected" : ""}>${esc(t.nom)}</option>`).join("")}</select></td>
+        <td><button class="suppr">✕</button></td></tr>`).join("")}</tbody></table></div>
+    <div class="carte" style="max-width:560px"><h3>Villes & frais de déplacement <button class="btn btn-ligne petit" id="aj-v" style="color:var(--vert)">+ Ville</button></h3><table><tbody id="tvi">
+      ${T.villes.map((v, i) => `<tr data-i="${i}"><td>${champ(v, "nom")}</td><td style="width:140px">${champ(v, "frais", "number")}</td><td><button class="suppr">✕</button></td></tr>`).join("")}</tbody></table></div></div>`;
+  const lire = () => {
+    $$("#tg input").forEach((i) => (T[i.dataset.k] = i.type === "number" ? +i.value : i.value));
+    $$("#tga tr").forEach((tr) => $$("input", tr).forEach((i) => (T.gammes[+tr.dataset.i][i.dataset.k] = i.value)));
+    $$("#tty tr").forEach((tr) => { const x = T.types[+tr.dataset.i];
+      $$("input[data-k]", tr).forEach((i) => (x[i.dataset.k] = i.type === "number" ? +i.value : i.value));
+      $$("input[data-prix]", tr).forEach((i) => (x.prix[i.dataset.prix] = +i.value)); });
+    $$("#top tr").forEach((tr) => { const o = T.options[+tr.dataset.i];
+      $$("[data-k]", tr).forEach((i) => (o[i.dataset.k] = i.multiple ? [...i.selectedOptions].map((x) => x.value) : i.type === "number" ? +i.value : i.value)); });
+    $$("#tvi tr").forEach((tr) => $$("input", tr).forEach((i) => (T.villes[+tr.dataset.i][i.dataset.k] = i.type === "number" ? +i.value : i.value)));
+  };
+  const slug = (s) => s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") + "_" + Math.random().toString(36).slice(2, 6);
+  $("#aj-t").onclick = () => { lire(); T.types.push({ id: slug("espace"), nom: "Nouvel espace", unite: "ml", libelle: "Longueur", min: 1, max: 10, pas: .5, defaut: 2, prix: Object.fromEntries(g.map((x) => [x.id, 0])), image: "/assets/photos/salon-bois.jpg" }); rendreTarifs(); };
+  $("#aj-o").onclick = () => { lire(); T.options.push({ id: slug("option"), nom: "Nouvelle option", mode: "forfait", prix: 0, pour: [] }); rendreTarifs(); };
+  $("#aj-v").onclick = () => { lire(); T.villes.push({ nom: "Nouvelle ville", frais: 0 }); rendreTarifs(); };
+  [["#tty", "types"], ["#top", "options"], ["#tvi", "villes"]].forEach(([s, k]) => $$(s + " .suppr").forEach((b) => b.onclick = () => { lire(); T[k].splice(+b.closest("tr").dataset.i, 1); rendreTarifs(); }));
+  $("#defaut").onclick = () => { if (confirm("Remplacer la grille par les tarifs par défaut ? (il faudra enregistrer)")) { T = JSON.parse(JSON.stringify(TDEF)); rendreTarifs(); } };
+  $("#enr").onclick = async () => { lire(); try { const r = await api("PUT", "/api/admin/reglages", { tarifs: T }); T = r.tarifs; toast("Tarifs enregistrés : le devis du site est à jour."); } catch (e) { garde(e); } };
+}
+
+/* ---------------- coordonnées ---------------- */
+async function reglages() {
+  const r = await api("GET", "/api/admin/reglages"), c = r.contact;
+  const ch = [["telephone", "Téléphone affiché"], ["whatsapp", "WhatsApp (format international, chiffres seuls : 2126…)"], ["email", "E-mail"], ["adresse", "Adresse / showroom"], ["horaires", "Horaires"], ["instagram", "Instagram (sans @)"], ["mentions", "Mentions légales imprimées en bas des devis (ICE, RC, IF, RIB…)"]];
+  C.innerHTML = `<div class="vue">${entete("Site public", "Coordonnées")}<div class="carte" style="max-width:720px"><form class="form" id="fc">
+    ${ch.map(([k, n]) => `<div class="champ ${k === "adresse" || k === "mentions" ? "large" : ""}"><label>${n}</label><input name="${k}" value="${esc(c[k])}"></div>`).join("")}
+    <div class="large"><button class="btn btn-vert petit">Enregistrer</button></div></form></div></div>`;
+  $("#fc").onsubmit = async (e) => { e.preventDefault(); try { await api("PUT", "/api/admin/reglages", { contact: Object.fromEntries(new FormData(e.target)) }); CONTACT = null; toast("Coordonnées enregistrées."); } catch (er) { garde(er); } };
+}
+
+/* ---------------- équipe ---------------- */
+async function equipe() {
+  const l = await api("GET", "/api/admin/equipe");
+  C.innerHTML = `<div class="vue">${entete("Accès", "Équipe")}<div class="grille deux-col"><div class="carte"><h3>Comptes administrateurs</h3>
+    ${l.map((a) => `<div class="ligne" style="cursor:default"><div class="av">${initiales(a.nom)}</div><div class="txt"><b>${esc(a.nom)}</b><small>depuis le ${esc(date(a.cree))}</small></div><button class="lien-sup" data-id="${a.id}">Retirer</button></div>`).join("")}</div>
+    <div class="carte" style="align-self:start"><h3>Ajouter un membre</h3><form class="form" id="fe"><div class="champ large"><label>Nom</label><input name="nom" required></div>
+      <div class="champ large"><label>Mot de passe (8 caractères min.)</label><input name="mdp" type="password" required minlength="8" autocomplete="new-password"></div>
+      <div class="large"><button class="btn btn-vert petit">Ajouter</button></div></form></div></div></div>`;
+  $("#fe").onsubmit = async (e) => { e.preventDefault(); try { await api("POST", "/api/admin/equipe", Object.fromEntries(new FormData(e.target))); equipe(); toast("Membre ajouté."); } catch (er) { garde(er); } };
+  $$("#contenu .lien-sup").forEach((b) => b.onclick = async () => { if (confirm("Retirer ce compte ?")) { await api("DELETE", "/api/admin/equipe/" + b.dataset.id).catch(garde); equipe(); } });
+}
+
+demarrer().catch(() => toast("Serveur injoignable.", true));
+</script>
+</body>
+</html>

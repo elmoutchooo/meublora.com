@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espace client — Meublora</title>
+<meta name="theme-color" content="#2E4A40">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/icone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pannellum/2.5.6/pannellum.css">
+<link rel="stylesheet" href="/assets/commun.css">
+<style>
+body { background: var(--papier); }
+/* ---------- accès ---------- */
+#acces { min-height: 100svh; display: grid; grid-template-columns: 1.1fr 1fr; }
+#acces .gauche { background: var(--vert); color: var(--creme); position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(24px, 5vw, 64px); }
+#acces .gauche::before { content: ""; position: absolute; inset: -10%; background: url(/assets/photos/pano-demo.jpg) 0 50% / auto 100% repeat-x; opacity: .18; animation: pan 120s linear infinite; }
+@keyframes pan { to { background-position: -2400px 50%; } }
+#acces .gauche > * { position: relative; }
+#acces .gauche img.logo { width: 220px; }
+#acces h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 5vw, 72px); line-height: 1.04; margin: 0 0 20px; }
+#acces h1 em { color: var(--or); font-weight: 400; }
+#acces .gauche p { max-width: 440px; color: rgba(243, 239, 230, .75); margin: 0; }
+#acces .droite { display: grid; place-items: center; padding: 40px 20px; }
+#acces form { width: min(420px, 100%); display: grid; gap: 18px; }
+#acces form h2 { font-family: var(--serif); font-size: 38px; font-weight: 500; margin: 0; color: var(--vert); }
+#acces .code { font-family: var(--capitales); font-size: 22px; letter-spacing: .01em; text-align: center; padding: 18px; }
+#acces .aide { color: var(--gris); font-size: 14px; margin: 0; }
+#acces .err { color: var(--danger); font-size: 14px; min-height: 20px; margin: 0; }
+.orbite { width: 150px; height: 150px; position: relative; }
+.orbite img { position: absolute; inset: 30px; width: 90px; }
+.orbite svg { position: absolute; inset: 0; animation: tourne 14s linear infinite; }
+@keyframes tourne { to { transform: rotate(360deg); } }
+@media (max-width: 860px) { #acces { grid-template-columns: 1fr; } #acces .gauche { min-height: 44vh; } .orbite { display: none; } }
+
+/* ---------- tableau de bord client ---------- */
+#projet { display: none; }
+.barre { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px clamp(16px, 4vw, 48px);
+  background: rgba(250, 248, 243, .9); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--ligne); }
+.barre img { height: 34px; }
+.barre nav { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.barre nav a { text-decoration: none; padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--gris); white-space: nowrap; }
+.barre nav a:hover, .barre nav a.on { background: var(--creme); color: var(--vert); }
+.langue { background: none; border: 1px solid var(--ligne); border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: 700; color: var(--vert); }
+#acces .langue { position: absolute; top: 22px; right: 24px; }
+.barre .sortir { background: none; border: 1px solid var(--ligne); border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 600; }
+@media (max-width: 760px) { .barre nav { display: none; } }
+.ouverture { position: relative; color: var(--creme); padding: clamp(40px, 7vw, 90px) clamp(16px, 4vw, 48px) clamp(30px, 4vw, 50px); overflow: hidden; background: var(--vert); }
+.ouverture .fond { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: .3; transform: scale(1.1); animation: zoom 20s ease-out forwards; }
+@keyframes zoom { to { transform: scale(1); } }
+.ouverture::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(24, 40, 31, .92), rgba(24, 40, 31, .4)); }
+.ouverture .contenu { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr auto; gap: 30px; align-items: end; max-width: 1240px; margin: 0 auto; }
+.ouverture h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(38px, 5vw, 70px); line-height: 1; margin: 10px 0 14px; }
+.ouverture .meta { display: flex; gap: 22px; flex-wrap: wrap; color: rgba(243, 239, 230, .75); font-size: 14px; }
+.ouverture .meta b { color: var(--creme); }
+.anneau { width: 170px; height: 170px; position: relative; }
+.anneau svg { transform: rotate(-90deg); }
+.anneau circle { fill: none; stroke-width: 9; }
+.anneau .f { stroke: rgba(243, 239, 230, .14); }
+.anneau .v { stroke: var(--or); stroke-linecap: round; stroke-dasharray: 465; stroke-dashoffset: 465; transition: stroke-dashoffset 2s var(--courbe) .3s; }
+.anneau div { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.anneau b { font-family: var(--serif); font-size: 46px; font-weight: 500; line-height: 1; }
+.anneau small { font-family: var(--capitales); font-size: 13px; letter-spacing: .01em; color: var(--or-clair); }
+@media (max-width: 700px) { .ouverture .contenu { grid-template-columns: 1fr; } .anneau { width: 130px; height: 130px; } .anneau svg { width: 130px; height: 130px; } .anneau b { font-size: 34px; } }
+.phases { max-width: 1240px; margin: -1px auto 0; padding: 0 clamp(16px, 4vw, 48px); }
+.frise { display: grid; grid-template-columns: repeat(7, 1fr); position: relative; padding: 34px 0 10px; }
+.frise::before, .frise .rempli { content: ""; position: absolute; top: 47px; left: calc(100% / 14); right: calc(100% / 14); height: 2px; background: var(--ligne); }
+.frise .rempli { background: var(--or); transform-origin: left; transform: scaleX(0); transition: transform 1.8s var(--courbe) .4s; right: auto; }
+.frise .ph { text-align: center; position: relative; padding: 0 4px; }
+.frise .pt { width: 28px; height: 28px; border-radius: 50%; margin: 0 auto 12px; background: var(--papier); border: 2px solid var(--ligne); display: grid; place-items: center; font-size: 12px; position: relative; z-index: 1; transition: .5s; }
+.frise .ph.fait .pt { background: var(--or); border-color: var(--or); color: var(--vert-nuit); }
+.frise .ph.actuel .pt { background: var(--vert); border-color: var(--vert); color: var(--creme); box-shadow: 0 0 0 6px rgba(46, 74, 64, .15); animation: pulse 2s infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 11px rgba(46, 74, 64, .06); } }
+.frise .ph span { font-size: 12.5px; font-weight: 600; color: var(--gris); display: block; line-height: 1.25; }
+.frise .ph.actuel span { color: var(--vert); }
+@media (max-width: 700px) { .frise { grid-template-columns: 1fr; gap: 0; padding-left: 10px; } .frise::before, .frise .rempli { display: none; }
+  .frise .ph { display: flex; gap: 14px; align-items: center; text-align: left; padding: 6px 0; } .frise .pt { margin: 0; flex: none; } }
+main { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px) 80px; }
+section.carte { margin-top: 56px; scroll-margin-top: 80px; }
+section.carte > h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(30px, 3.4vw, 44px); color: var(--vert); margin: 6px 0 22px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.mot { background: var(--creme); border-radius: 18px; padding: 26px 30px; display: flex; gap: 20px; align-items: flex-start; margin-top: 34px; }
+.mot img { width: 46px; flex: none; }
+.mot p { margin: 4px 0 0; font-family: var(--serif); font-size: 21px; line-height: 1.4; font-style: italic; color: var(--vert); }
+/* 360 */
+.visite { display: grid; grid-template-columns: 1fr 260px; gap: 14px; }
+@media (max-width: 900px) { .visite { grid-template-columns: 1fr; } }
+#pano { height: min(68vh, 620px); border-radius: 18px; overflow: hidden; background: var(--vert-nuit); position: relative; }
+#pano .vide { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; color: rgba(243, 239, 230, .7); padding: 20px; }
+.vues { display: grid; gap: 10px; align-content: start; max-height: min(68vh, 620px); overflow: auto; }
+@media (max-width: 900px) { .vues { grid-auto-flow: column; grid-auto-columns: 200px; overflow-x: auto; } }
+.vue { border: 1px solid var(--ligne); background: var(--blanc); border-radius: 14px; padding: 8px; text-align: left; display: grid; gap: 8px; transition: .3s; }
+.vue .vign { height: 90px; border-radius: 9px; background-size: auto 100%; background-position: 30% 50%; transition: background-position 4s linear; }
+.vue:hover .vign { background-position: 70% 50%; }
+.vue b { font-size: 14px; display: block; padding: 0 4px; } .vue small { color: var(--gris); font-size: 12px; padding: 0 4px; }
+.vue.on { border-color: var(--or); box-shadow: 0 0 0 2px rgba(201, 164, 92, .35); }
+.pnlm-container { font-family: var(--sans) !important; }
+/* journal */
+.journal { position: relative; padding-left: 34px; }
+.journal::before { content: ""; position: absolute; left: 9px; top: 8px; bottom: 8px; width: 2px; background: linear-gradient(var(--or), var(--ligne)); }
+.entree { position: relative; padding-bottom: 34px; opacity: 0; transform: translateY(24px); transition: .9s var(--courbe); }
+.entree.vu { opacity: 1; transform: none; }
+.entree::before { content: ""; position: absolute; left: -31px; top: 6px; width: 14px; height: 14px; border-radius: 50%; background: var(--papier); border: 2px solid var(--or); }
+.entree .date { font-family: var(--capitales); font-size: 13px; letter-spacing: .01em; color: var(--or-fonce); }
+.entree h3 { font-family: var(--serif); font-size: 27px; font-weight: 500; margin: 4px 0 6px; color: var(--vert); }
+.entree p { margin: 0; color: var(--gris); max-width: 680px; }
+.entree .etiquette { font-family: var(--sans); display: inline-block; font-size: 11.5px; font-weight: 600; background: var(--creme); color: var(--vert); padding: 3px 10px; border-radius: 20px; margin-left: 8px; vertical-align: middle; }
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 14px; max-width: 760px; }
+.photos img { aspect-ratio: 4/3; object-fit: cover; border-radius: 10px; cursor: zoom-in; transition: transform .5s var(--courbe); }
+.photos img:hover { transform: scale(1.03); }
+/* documents, paiement */
+.deux { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; } @media (max-width: 860px) { .deux { grid-template-columns: 1fr; } }
+.boite { background: var(--blanc); border: 1px solid var(--ligne); border-radius: 18px; padding: 24px; }
+.doc { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--ligne); text-decoration: none; }
+.doc:last-child { border: 0; }
+.doc i { width: 42px; height: 50px; border-radius: 6px; background: var(--creme); display: grid; place-items: center; font-style: normal; font-family: var(--capitales); font-size: 9px; color: var(--or-fonce); font-weight: 600; flex: none; }
+.doc b { display: block; font-size: 14.5px; } .doc small { color: var(--gris); }
+.doc:hover b { color: var(--or-fonce); }
+.paiement .montants { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+.paiement .montants div small { display: block; font-size: 12px; color: var(--gris); }
+.paiement .montants div b { font-family: var(--serif); font-size: 24px; font-weight: 500; color: var(--vert); }
+.jauge { height: 10px; background: var(--creme); border-radius: 10px; overflow: hidden; }
+.jauge i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--vert), var(--or)); border-radius: 10px; transition: width 1.8s var(--courbe) .3s; }
+/* messages */
+.fil { display: grid; gap: 10px; max-height: 440px; overflow: auto; padding: 4px; margin-bottom: 14px; }
+.msg { max-width: 78%; padding: 12px 16px; border-radius: 16px; font-size: 14.5px; white-space: pre-wrap; }
+.msg small { display: block; font-size: 11px; opacity: .6; margin-top: 4px; }
+.msg.equipe { background: var(--creme); border-bottom-left-radius: 4px; }
+.msg.client { background: var(--vert); color: var(--creme); margin-left: auto; border-bottom-right-radius: 4px; }
+.ecrire { display: flex; gap: 10px; }
+.ecrire textarea { flex: 1; resize: none; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--ligne); background: var(--papier); outline: none; }
+.ecrire textarea:focus { border-color: var(--or); }
+.vide-txt { color: var(--gris); font-size: 14.5px; }
+#loupe { position: fixed; inset: 0; z-index: 100; background: rgba(18, 28, 23, .94); display: none; place-items: center; padding: 20px; cursor: zoom-out; }
+#loupe.on { display: grid; } #loupe img { max-height: 90vh; border-radius: 10px; }
+.contact-flottant { position: fixed; right: 20px; bottom: 20px; z-index: 40; }
+</style>
+</head>
+<body>
+
+<section id="acces">
+  <div class="gauche">
+    <img class="logo" src="/assets/logo-clair.png" alt="Meublora">
+    <div>
+      <div class="surtitre" style="color:var(--or)">Espace client</div>
+      <h1>Suivez votre chantier.</h1>
+      <p>Suivez la fabrication et la pose de vos meubles, promenez-vous dans votre intérieur et échangez avec votre chef de projet.</p>
+    </div>
+    <div class="orbite"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="70" fill="none" stroke="#C9A45C" stroke-width="1" stroke-dasharray="2 8"/><circle cx="75" cy="5" r="4" fill="#C9A45C"/></svg><img src="/assets/monogramme-or.png" alt=""></div>
+  </div>
+  <div class="droite" style="position:relative">
+    <button class="langue" type="button">EN</button>
+    <form id="form-acces">
+      <h2>Bienvenue</h2>
+      <p class="aide">Saisissez le code personnel transmis par Meublora à la signature de votre projet.</p>
+      <div class="champ"><label for="code">Code d’accès</label><input id="code" class="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="14" required></div>
+      <p class="err" id="err"></p>
+      <button class="btn btn-vert" id="entrer">Ouvrir mon espace</button>
+      <p class="aide" style="text-align:center">Pas encore client ? <a href="/#devis" style="color:var(--or-fonce)">Estimez votre projet</a></p>
+    </form>
+  </div>
+</section>
+
+<div id="projet">
+  <header class="barre">
+    <a href="/"><img src="/assets/logo-sombre.png" alt="Meublora"></a>
+    <nav id="menu"><a href="#s-360">Visites 360°</a><a href="#s-journal">Journal</a><a href="#s-docs">Documents</a><a href="#s-messages">Messages</a></nav>
+    <div style="display:flex;gap:8px;align-items:center"><button class="langue" type="button">EN</button><button class="sortir" id="sortir">Se déconnecter</button></div>
+  </header>
+  <div class="ouverture"><div class="fond" id="fond"></div>
+    <div class="contenu">
+      <div><div class="surtitre" style="color:var(--or)" id="o-client"></div><h1 id="o-nom"></h1><div class="meta" id="o-meta"></div></div>
+      <div class="anneau"><svg width="170" height="170" viewBox="0 0 170 170"><circle class="f" cx="85" cy="85" r="74"/><circle class="v" id="o-anneau" cx="85" cy="85" r="74"/></svg>
+        <div><b id="o-pct">0%</b><small>avancement</small></div></div>
+    </div>
+  </div>
+  <div class="phases"><div class="frise" id="frise"></div></div>
+  <main>
+    <div id="mot"></div>
+    <section class="carte" id="s-360"><div class="surtitre">Visites immersives</div><h2>Vues 360° de chez vous</h2>
+      <div class="visite"><div id="pano"></div><div class="vues" id="vues"></div></div></section>
+    <section class="carte" id="s-journal"><div class="surtitre">Journal de chantier</div><h2>Ce qui a avancé</h2><div class="journal" id="journal"></div></section>
+    <section class="carte deux" id="s-docs">
+      <div><div class="surtitre">Documents</div><h2 style="font-family:var(--serif);font-weight:500;font-size:clamp(30px,3.4vw,44px);color:var(--vert);margin:6px 0 22px">Plans & contrats</h2><div class="boite" id="docs"></div></div>
+      <div><div class="surtitre">Règlement</div><h2 style="font-family:var(--serif);font-weight:500;font-size:clamp(30px,3.4vw,44px);color:var(--vert);margin:6px 0 22px">Suivi des paiements</h2><div class="boite paiement" id="paiement"></div></div>
+    </section>
+    <section class="carte" id="s-messages"><div class="surtitre">Messagerie</div><h2>Votre chef de projet <a class="btn btn-ligne" id="wa" target="_blank" rel="noopener" style="color:var(--vert);font-size:11px;padding:10px 16px">WhatsApp</a></h2>
+      <div class="boite"><div class="fil" id="fil"></div>
+        <form class="ecrire" id="form-msg"><textarea id="msg" rows="2" maxlength="2000" placeholder="Écrivez votre message…"></textarea><button class="btn btn-vert">Envoyer</button></form></div></section>
+  </main>
+</div>
+<div id="loupe"><img alt=""></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pannellum/2.5.6/pannellum.js"></script>
+<script src="/assets/commun.js"></script>
+<script>
+const { api, esc, argent, date, dateCourte, depuis, toast, compter, t, lg } = M;
+M.dico({
+  "Espace client — Meublora": "Client area — Meublora", "Espace client": "Client area", "Suivez votre chantier.": "Follow your project.",
+  "Suivez la fabrication et la pose de vos meubles, promenez-vous dans votre intérieur et échangez avec votre chef de projet.": "Follow how your furniture is built and installed, walk around your home in 360° and talk with your project manager.",
+  "Bienvenue": "Welcome", "Saisissez le code personnel transmis par Meublora à la signature de votre projet.": "Enter the personal code Meublora gave you when you signed your project.",
+  "Code d’accès": "Access code", "Ouvrir mon espace": "Open my client area",
+  "Pas encore client ? <a href=\"/#devis\" style=\"color:var(--or-fonce)\">Estimez votre projet</a>": "Not a client yet? <a href=\"/#devis\" style=\"color:var(--or-fonce)\">Price your project</a>",
+  "Visites 360°": "360° tours", "Journal": "Log", "Chargement…": "Loading…", "Documents": "Documents", "Messages": "Messages", "Se déconnecter": "Sign out",
+  "avancement": "progress", "Visites immersives": "Immersive tours", "Vues 360° de chez vous": "360° views of your home",
+  "Journal de chantier": "Site log", "Ce qui a avancé": "What’s been done", "Plans &amp; contrats": "Plans &amp; contracts",
+  "Règlement": "Payments", "Suivi des paiements": "Payment tracking", "Messagerie": "Messaging",
+  "Votre chef de projet <a class=\"btn btn-ligne\" id=\"wa\" target=\"_blank\" rel=\"noopener\" style=\"color:var(--vert);font-size:11px;padding:10px 16px\">WhatsApp</a>": "Your project manager <a class=\"btn btn-ligne\" id=\"wa\" target=\"_blank\" rel=\"noopener\" style=\"color:var(--vert);font-size:11px;padding:10px 16px\">WhatsApp</a>",
+  "Écrivez votre message…": "Write your message…", "Envoyer": "Send", "Message envoyé.": "Message sent.",
+  "Ce code ne correspond à aucun projet. Vérifiez la saisie ou contactez votre conseiller Meublora.": "This code doesn’t match any project. Check what you typed or contact your Meublora advisor.",
+  "Code requis.": "Please enter your code.", "Trop d’essais. Patientez dix minutes avant de réessayer.": "Too many attempts. Wait ten minutes before trying again.",
+  "Session expirée. Reconnectez-vous.": "Session expired. Please sign in again.", "Trop de messages. Réessayez plus tard.": "Too many messages. Try again later.",
+});
+const PHASES_EN = ["Measuring", "3D design", "Project approval", "Built in our workshop", "Finishing", "Delivery & installation", "Handover"];
+const phase = (i) => (M.lang === "en" ? PHASES_EN[i] : lg(P.phases[i])) || "";
+M.traduire();
+M.surLangue(() => { if (P) afficher(P, true); });
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+let P = null, viewer = null, vueActive = null;
+
+/* ---------- accès ---------- */
+const champ = $("#code");
+champ.addEventListener("input", () => {
+  const v = champ.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
+  champ.value = v.match(/.{1,4}/g)?.join("-") || "";
+});
+$("#form-acces").onsubmit = async (e) => {
+  e.preventDefault(); $("#err").textContent = ""; $("#entrer").disabled = true;
+  try { afficher(await api("POST", "/api/espace/entrer", { code: champ.value })); }
+  catch (er) { $("#err").textContent = er.message; champ.animate([{ transform: "translateX(-8px)" }, { transform: "translateX(8px)" }, { transform: "none" }], { duration: 300 }); }
+  $("#entrer").disabled = false;
+};
+$("#sortir").onclick = async () => { await api("POST", "/api/espace/sortir").catch(() => {}); location.reload(); };
+api("GET", "/api/espace/projet").then(afficher).catch(() => champ.focus());
+
+/* ---------- projet ---------- */
+function afficher(p, reprise) {
+  const en = M.lang === "en";
+  P = p; $("#acces").style.display = "none"; $("#projet").style.display = "block"; if (!reprise) scrollTo(0, 0);
+  const dev = p.devise;
+  $("#o-client").textContent = p.client ? (en ? p.client + "’s project" : "Projet de " + p.client) : (en ? "Your project" : "Votre projet");
+  $("#o-nom").textContent = lg(p.nom);
+  const jours = p.livraison ? Math.ceil((new Date(p.livraison + "T12:00:00") - Date.now()) / 864e5) : null;
+  $("#o-meta").innerHTML = [p.ville && `<span>📍 <b>${esc(p.ville)}</b></span>`, `<span>${en ? "Stage" : "Étape"} : <b>${esc(phase(p.phase))}</b></span>`,
+    p.livraison && `<span>${en ? "Expected delivery" : "Livraison prévue"} : <b>${esc(date(p.livraison))}</b>${jours > 0 ? (en ? ` · ${jours} days to go` : ` · J-${jours}`) : ""}</span>`].filter(Boolean).join("");
+  const fond = p.couverture || p.panoramas[p.panoramas.length - 1]?.url || p.journal.find((j) => j.photos.length)?.photos[0];
+  if (fond) $("#fond").style.backgroundImage = `url("${fond}")`;
+  requestAnimationFrame(() => { $("#o-anneau").style.strokeDashoffset = 465 * (1 - p.avancement / 100); compter($("#o-pct"), p.avancement, 2000, (v) => Math.round(v) + "%"); });
+  $("#frise").innerHTML = `<div class="rempli" id="rempli"></div>` + p.phases.map((n, i) => `<div class="ph ${i < p.phase ? "fait" : i === p.phase ? "actuel" : ""}"><div class="pt">${i < p.phase ? "✓" : i + 1}</div><span>${esc(phase(i))}</span></div>`).join("");
+  requestAnimationFrame(() => { const r = $("#rempli"); r.style.width = `calc(100% * ${6 / 7})`; r.style.transform = `scaleX(${p.phase / 6})`; });
+  $("#mot").innerHTML = p.mot ? `<div class="mot"><img src="/assets/monogramme-or.png" alt=""><div><div class="surtitre">${en ? "A word from your project manager" : "Un mot de votre chef de projet"}</div><p>${en ? "“" + esc(lg(p.mot)) + "”" : "« " + esc(lg(p.mot)) + " »"}</p></div></div>` : "";
+  // 360
+  $("#vues").innerHTML = p.panoramas.map((v, i) => `<button class="vue" data-i="${i}"><div class="vign" style="background-image:url('${esc(v.url)}')"></div><b>${esc(lg(v.titre))}</b><small>${esc(date(v.date))}</small></button>`).join("");
+  $$(".vue").forEach((b) => b.onclick = () => voir(+b.dataset.i));
+  if (p.panoramas.length) voir(reprise && vueActive != null ? vueActive : p.panoramas.length - 1);
+  else $("#pano").innerHTML = `<div class="vide"><div style="font-size:42px;margin-bottom:8px">◎</div>${en ? "The first 360° tours will show up here once installation starts." : "Les premières visites 360° apparaîtront ici dès la pose."}</div>`;
+  // journal
+  $("#journal").innerHTML = p.journal.map((j) => `<article class="entree"><div class="date">${esc(date(j.date))}</div>
+    <h3>${esc(lg(j.titre))}${j.phase != null && p.phases[j.phase] ? `<span class="etiquette">${esc(phase(j.phase))}</span>` : ""}</h3><p>${esc(lg(j.texte))}</p>
+    ${j.photos.length ? `<div class="photos">${j.photos.map((u) => `<img src="${esc(u)}" loading="lazy" alt="">`).join("")}</div>` : ""}</article>`).join("")
+    || `<p class="vide-txt">${en ? "Your site log will start with the measuring visit." : "Le journal de votre chantier commencera avec la prise de mesures."}</p>`;
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && (e.target.classList.add("vu"), io.unobserve(e.target))), { threshold: .1 });
+  $$(".entree").forEach((e) => io.observe(e));
+  $$(".photos img").forEach((i) => i.onclick = () => { $("#loupe img").src = i.src; $("#loupe").classList.add("on"); });
+  // documents
+  $("#docs").innerHTML = p.documents.map((d) => `<a class="doc" href="${esc(d.url)}" target="_blank" rel="noopener"><i>PDF</i><div><b>${esc(lg(d.titre))}</b><small>${esc(date(d.cree))} · ${Math.max(1, Math.round(d.taille / 1024))} ${en ? "KB" : "Ko"}</small></div></a>`).join("")
+    || `<p class="vide-txt">${en ? "Your 3D plans, signed quote and invoices will be posted here." : "Vos plans 3D, devis signé et factures seront déposés ici."}</p>`;
+  // paiement
+  const reste = Math.max(0, p.montant - p.paye), pc = p.montant ? Math.min(100, p.paye / p.montant * 100) : 0;
+  $("#paiement").innerHTML = p.montant ? `<div class="montants"><div><small>${en ? "Project total" : "Montant du projet"}</small><b>${argent(p.montant, dev)}</b></div><div><small>${en ? "Paid" : "Réglé"}</small><b>${argent(p.paye, dev)}</b></div><div><small>${en ? "Remaining" : "Reste"}</small><b>${argent(reste, dev)}</b></div></div>
+    <div class="jauge"><i id="jauge-p"></i></div><p class="vide-txt" style="margin:12px 0 0">${Math.round(pc)} % ${en ? "paid" : "réglé"}</p>` : `<p class="vide-txt">${en ? "Your payment summary will appear here." : "Le récapitulatif des règlements apparaîtra ici."}</p>`;
+  requestAnimationFrame(() => { const j = $("#jauge-p"); if (j) j.style.width = pc + "%"; });
+  // messages
+  fil(p.messages);
+  $("#wa").href = `https://wa.me/${encodeURIComponent(p.contact.whatsapp)}?text=${encodeURIComponent(en ? "Hello, about my project “" + lg(p.nom) + "”:" : "Bonjour, au sujet de mon projet « " + lg(p.nom) + " » :")}`;
+}
+function voir(i) {
+  const v = P.panoramas[i]; vueActive = i;
+  $$(".vue").forEach((b) => b.classList.toggle("on", +b.dataset.i === i));
+  if (viewer) { try { viewer.destroy(); } catch (e) {} }
+  $("#pano").innerHTML = "";
+  viewer = pannellum.viewer("pano", { type: "equirectangular", panorama: v.url, autoLoad: true, autoRotate: -2, autoRotateInactivityDelay: 4000,
+    showZoomCtrl: true, compass: false, hfov: 105, title: lg(v.titre), author: date(v.date), strings: { loadingLabel: t("Chargement…"), bylineLabel: "%s" } });
+}
+function fil(msgs) {
+  $("#fil").innerHTML = msgs.map((m) => `<div class="msg ${m.auteur}">${esc(m.texte)}<small>${m.auteur === "equipe" ? "Meublora" : (M.lang === "en" ? "You" : "Vous")} · ${esc(depuis(m.cree))}</small></div>`).join("")
+    || `<p class="vide-txt">${M.lang === "en" ? "Ask your questions here: your project manager answers you directly." : "Posez vos questions ici : votre chef de projet vous répond directement."}</p>`;
+  $("#fil").scrollTop = 1e6;
+}
+$("#form-msg").onsubmit = async (e) => {
+  e.preventDefault(); const tx = $("#msg").value.trim(); if (!tx) return;
+  try { fil(await api("POST", "/api/espace/message", { texte: tx })); $("#msg").value = ""; toast(t("Message envoyé.")); } catch (er) { toast(er.message, true); }
+};
+$("#msg").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#form-msg").requestSubmit(); } });
+$("#loupe").onclick = () => $("#loupe").classList.remove("on");
+</script>
+</body>
+</html>
